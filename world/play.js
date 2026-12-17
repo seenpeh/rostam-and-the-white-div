@@ -214,6 +214,9 @@ async function initGame() {
     document.fonts.load('700 21px Cinzel'),
     document.fonts.load('600 22px Garamond')
   ])
+  document.getElementById('seal').href = paper(64, 64, (c) => {
+    c.drawImage(images.face, 0, 0, 64, 64)
+  }).toDataURL()
   garden()
   heroModel = rostam()
   divModel = whiteDiv()

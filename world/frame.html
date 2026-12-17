@@ -1,5 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Rostam and the White Div · The Seventh Labor</title>
+<link id="seal" rel="icon" href="data:,">
 <style>
 @font-face{font-family:Cinzel;src:url(data:font/woff2;base64,CINZEL);font-weight:700}
 @font-face{font-family:Garamond;src:url(data:font/woff2;base64,GARAMOND);font-weight:600}
@@ -11,4 +12,16 @@ canvas{display:block;position:absolute;inset:0;width:100%;height:100%;outline:0}
 </style></head><body>
 <canvas id="world" aria-label="3D arena"></canvas><canvas id="ui" tabindex="0" aria-label="Rostam and the White Div. H for combat guide. WASD to move. J and K attack. L parries and Space dodges."></canvas>
 <div id="loading">The Seventh Labor<small>Opening the Shahnameh…</small></div>
+<script>
+document.getElementById('world').addEventListener('webglcontextcreationerror', () => {
+ const loading = document.getElementById('loading')
+ if (!loading) return
+ loading.textContent = 'This edition requires WebGL 2'
+ const classic = document.createElement('a')
+ classic.href = location.protocol === 'file:' && location.pathname.endsWith('Rostam-3D.html') ? 'Rostam.html' : 'classic.html'
+ classic.textContent = 'Play the original edition'
+ classic.style.cssText = 'font:600 24px Garamond;color:#f9ddb4;margin-top:20px'
+ loading.appendChild(classic)
+})
+</script>
 <script>/*BUNDLE*/</script><!-- CREDITS --></body></html>
