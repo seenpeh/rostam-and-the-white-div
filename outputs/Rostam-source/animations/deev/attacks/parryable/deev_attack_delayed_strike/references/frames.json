@@ -1,0 +1,23 @@
+{
+  "id": "deev_attack_delayed_strike",
+  "width": 864,
+  "height": 528,
+  "anchor": [
+    432,
+    458
+  ],
+  "poses": [
+    {
+      "frame": 126,
+      "time": 1.05
+    },
+    {
+      "frame": 168,
+      "time": 1.4
+    },
+    {
+      "frame": 218,
+      "time": 1.8166666666666667
+    }
+  ]
+}

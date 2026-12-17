@@ -1,0 +1,23 @@
+{
+  "id": "rostam_dodge_shoulder_roll",
+  "width": 864,
+  "height": 528,
+  "anchor": [
+    432,
+    458
+  ],
+  "poses": [
+    {
+      "frame": 8,
+      "time": 0.06666666666666667
+    },
+    {
+      "frame": 29,
+      "time": 0.24166666666666667
+    },
+    {
+      "frame": 49,
+      "time": 0.4083333333333333
+    }
+  ]
+}

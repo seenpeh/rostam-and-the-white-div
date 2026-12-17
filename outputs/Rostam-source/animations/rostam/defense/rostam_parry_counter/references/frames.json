@@ -1,0 +1,23 @@
+{
+  "id": "rostam_parry_counter",
+  "width": 864,
+  "height": 528,
+  "anchor": [
+    432,
+    458
+  ],
+  "poses": [
+    {
+      "frame": 8,
+      "time": 0.06666666666666667
+    },
+    {
+      "frame": 27,
+      "time": 0.225
+    },
+    {
+      "frame": 47,
+      "time": 0.39166666666666666
+    }
+  ]
+}

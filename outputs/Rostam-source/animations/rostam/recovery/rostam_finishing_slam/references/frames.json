@@ -1,0 +1,23 @@
+{
+  "id": "rostam_finishing_slam",
+  "width": 864,
+  "height": 528,
+  "anchor": [
+    432,
+    458
+  ],
+  "poses": [
+    {
+      "frame": 23,
+      "time": 0.19166666666666668
+    },
+    {
+      "frame": 87,
+      "time": 0.725
+    },
+    {
+      "frame": 151,
+      "time": 1.2583333333333333
+    }
+  ]
+}

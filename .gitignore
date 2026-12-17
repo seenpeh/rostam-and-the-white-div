@@ -1,0 +1,8 @@
+.DS_Store
+._*
+/work/
+/outputs/*
+!/outputs/Rostam-source/
+/outputs/Rostam-source/Rostam.html
+/outputs/Rostam-source/Animation-Viewer.html
+node_modules/

@@ -1,0 +1,23 @@
+{
+  "id": "rostam_hit_light_recoil",
+  "width": 864,
+  "height": 528,
+  "anchor": [
+    432,
+    458
+  ],
+  "poses": [
+    {
+      "frame": 5,
+      "time": 0.041666666666666664
+    },
+    {
+      "frame": 18,
+      "time": 0.15
+    },
+    {
+      "frame": 31,
+      "time": 0.25833333333333336
+    }
+  ]
+}

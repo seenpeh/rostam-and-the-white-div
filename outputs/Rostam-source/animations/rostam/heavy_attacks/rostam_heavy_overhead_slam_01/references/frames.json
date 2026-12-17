@@ -1,0 +1,23 @@
+{
+  "id": "rostam_heavy_overhead_slam_01",
+  "width": 864,
+  "height": 528,
+  "anchor": [
+    432,
+    458
+  ],
+  "poses": [
+    {
+      "frame": 55,
+      "time": 0.4583333333333333
+    },
+    {
+      "frame": 93,
+      "time": 0.775
+    },
+    {
+      "frame": 117,
+      "time": 0.975
+    }
+  ]
+}

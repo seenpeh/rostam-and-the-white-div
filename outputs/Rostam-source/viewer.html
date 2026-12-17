@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rostam · Animation catalog</title>
+<style>
+@font-face{font-family:Cinzel;src:url(data:font/woff2;base64,FONT1)}
+@font-face{font-family:Garamond;src:url(data:font/woff2;base64,FONT2)}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#e6bc71;--light:#fff1cb;--rim:#816b46;--ink:#081c2a;--jade:#87d9cf}
+body{margin:0;background:#081924;color:var(--light);font:16px/1.35 Georgia,serif;display:grid;grid-template-columns:clamp(245px,23vw,342px) 1fr;height:100svh}
+aside{background:#0d2736;border-right:1px solid var(--rim);display:flex;flex-direction:column;overflow:hidden}
+header{padding:26px 19px 18px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:Cinzel,serif}
+h1{font-size:clamp(19px,1.9vw,27px)}
+h2{font-size:clamp(20px,2.1vw,32px);line-height:1.25}
+h3,.kicker{font:12px Cinzel,serif;color:var(--gold);letter-spacing:1.6px}
+header p{margin-bottom:4px}
+input,button,select{font:inherit}
+input[type=search],button,select{border:1px solid #8d7752;background:#122d3b;color:var(--light);border-radius:4px;padding:8px 12px}
+input[type=search]{margin-top:19px;width:100%;background:#081e2b}
+button,select,input[type=range]{cursor:pointer}
+button:hover,select:hover,button.active{color:#fff2c8;background:#24535a;border-color:#e0b86f}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--jade);outline-offset:-2px}
+nav{overflow:auto;scrollbar-width:thin;scrollbar-color:#826e4b transparent;padding:0 8px 17px 0}
+nav h3{padding:15px 18px 5px;color:var(--gold);font-size:11px}
+nav button{display:block;width:100%;text-align:left;border:none;border-left:3px solid transparent;background:none;border-radius:0;font:21px/1.1 Garamond;padding:8px 15px;color:#f0dbb1}
+nav button.active{border-left-color:var(--gold)}
+main{display:flex;flex-direction:column;gap:14px;overflow:auto;min-width:0;padding:clamp(16px,2.7vw,44px)}
+.title{display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap}
+.kicker{margin-bottom:5px}
+#visual{display:grid;place-items:center;min-height:220px;flex:1;background:#081924;overflow:hidden}
+canvas{display:block;min-height:0;min-width:0;width:100%;height:100%;object-fit:contain;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#seek{width:100%;accent-color:#e5b96e;display:block;margin:0}
+#readout{font-variant-numeric:tabular-nums;color:#e4ceaa;font-size:15px;min-width:157px;text-align:right}
+#play{background:#993f28;border-color:var(--gold);min-width:80px}
+#play:hover{background:#a74b32}
+#props{color:var(--jade);font-size:15px;margin-top:3px}
+#description{font:22px Garamond,serif}
+#file{font:13px/1.5 ui-monospace,monospace;color:#dfc9a6;overflow-wrap:anywhere;user-select:all}
+footer{border-top:1px solid #645334;padding-top:12px;display:flex;gap:14px;justify-content:space-between;align-items:center}
+footer button{white-space:nowrap;font-size:15px}
+#picker{display:none}
+@media(max-width:860px){
+ body{display:flex;flex-direction:column;height:auto}
+ aside{border-bottom:1px solid var(--rim);border-right:none}
+ header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 16px}
+ header p,header input,nav{display:none}
+ #picker{display:block;min-width:0;width:220px;flex:1}
+ main{padding:16px;gap:10px}
+ #visual{min-height:0;flex:none;aspect-ratio:16/9}
+ .row{gap:6px}
+ button,select{padding:7px 10px}
+}
+</style></head>
+<body>
+<aside><header><div><p class="kicker">The Seventh Labor</p><h1>Animation catalog</h1></div>
+<input id="filter" type="search" placeholder="Find a motion or ID" aria-label="Filter the animation list">
+<select id="picker" aria-label="Choose animation"></select></header><nav id="library" aria-label="Clips"></nav></aside>
+<main>
+<div class="title"><div><p id="group" class="kicker"></p><h2 id="name">Preparing the paintings…</h2></div>
+<div class="row"><select id="pass" aria-label="Drawing comparison"><option value="live">In game</option><option value="references">Source poses</option><option value="pilot">AI pilot</option><option value="retry">AI retry</option></select><select id="sequence" aria-label="Play a sequence">
+<option value="">Single motion</option>
+<option value="jjjj">J → J → J → J</option>
+<option value="jk">J → K</option>
+<option value="jjk">J → J → K</option>
+<option value="jjkk">J → J → K → K</option>
+</select><button id="joints" aria-pressed="false">Joints</button>
+<button id="zoom" aria-pressed="false" title="Drag the painting to pan while enlarged">Enlarge</button></div></div>
+<div id="visual"><canvas width="1600" height="900" aria-label="Animation preview"></canvas></div>
+<input id="seek" type="range" min="0" max="155" step="1" value="0" aria-label="Frame">
+<div class="row">
+<button id="play">Pause</button>
+<button id="back" aria-label="Previous frame" title="Previous frame · Left arrow">−1</button>
+<button id="next" aria-label="Next frame" title="Next frame · Right arrow">+1</button>
+<button id="impact" title="Jump to the next contact drawing">Impact</button>
+<button id="accent" title="Jump to a painted anticipation or follow-through">Key pose</button>
+<button id="raw" aria-pressed="false" title="Compare the skeleton without the contact illustration">Rig only</button>
+<select id="speed" aria-label="Playback speed"><option value=".1">0.1×</option><option value=".25">0.25×</option><option value=".5" selected>0.5×</option><option value="1">1×</option></select>
+<div style="flex:1"></div><output id="readout"></output>
+</div>
+<div><p id="description"></p><p id="props"></p></div>
+<footer><span id="file"></span><button id="copy">Copy ID</button></footer>
+</main>
+<script>
+'use strict';
+(async()=>{
+const art=await Promise.all(ARTDATA.map(src=>{let img=new Image;img.src=src;return img.decode().then(()=>img)}))
+await Promise.all(['Cinzel','Garamond'].map(f=>document.fonts.load('24px '+f)))
+const filenames=CLIPFILES
+/*CODE*/
+})().catch(e=>{document.querySelector('h2').textContent=e.message;console.error(e)})
+</script>
+<!-- LICENSES -->
+</body></html>

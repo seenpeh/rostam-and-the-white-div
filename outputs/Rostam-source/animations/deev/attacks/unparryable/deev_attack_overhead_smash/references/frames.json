@@ -1,0 +1,23 @@
+{
+  "id": "deev_attack_overhead_smash",
+  "width": 864,
+  "height": 528,
+  "anchor": [
+    432,
+    458
+  ],
+  "poses": [
+    {
+      "frame": 94,
+      "time": 0.7833333333333333
+    },
+    {
+      "frame": 142,
+      "time": 1.1833333333333333
+    },
+    {
+      "frame": 272,
+      "time": 2.2666666666666666
+    }
+  ]
+}

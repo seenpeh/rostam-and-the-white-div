@@ -1,0 +1,23 @@
+{
+  "id": "deev_attack_short_jab",
+  "width": 864,
+  "height": 528,
+  "anchor": [
+    432,
+    458
+  ],
+  "poses": [
+    {
+      "frame": 53,
+      "time": 0.44166666666666665
+    },
+    {
+      "frame": 77,
+      "time": 0.6416666666666667
+    },
+    {
+      "frame": 114,
+      "time": 0.95
+    }
+  ]
+}

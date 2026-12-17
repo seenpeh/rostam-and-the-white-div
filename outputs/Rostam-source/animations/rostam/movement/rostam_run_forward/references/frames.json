@@ -1,0 +1,23 @@
+{
+  "id": "rostam_run_forward",
+  "width": 864,
+  "height": 528,
+  "anchor": [
+    432,
+    458
+  ],
+  "poses": [
+    {
+      "frame": 8,
+      "time": 0.06666666666666667
+    },
+    {
+      "frame": 30,
+      "time": 0.25
+    },
+    {
+      "frame": 51,
+      "time": 0.425
+    }
+  ]
+}

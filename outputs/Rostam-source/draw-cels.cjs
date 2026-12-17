@@ -1,0 +1,45 @@
+// Offline cel press. No raster tools, services or build-time code in the player.
+const fs=require('fs'),{chromium}=require('playwright')
+const get=f=>fs.readFileSync(f,'utf8')
+;(async()=>{
+ const b=await chromium.launch({channel:'chrome'})
+ try{
+ const page=await b.newPage()
+ page.on('pageerror',e=>console.error(e))
+ const game=get('Rostam.html').replace('requestAnimationFrame(frameLoop)\n\n})',`
+ ${get('ink-master.js')}
+ window.printAccent=i=>{
+  reset();action('enter');tm=0;hero.x=455;div.x=1220;div.cool=30
+  const v=Object.values(clips).find(c=>c.accent?.index===i)
+  const play=v.slot!=null
+  if(play)previewStrike(v.slot)
+  else{begin(v.kind);div.dur=v.wind}
+  const ticks=play?v.accent.tick+1:Math.round(v.wind*120*v.accent.fraction)
+  for(let n=0;n<ticks;n++)tick(1/120)
+  if(!accentOf(play?hero:div))throw Error('Exposure '+v.id)
+  return [v.id,accentFigure(v)]
+ }
+ window.printContact=i=>{
+  reset();action('enter');tm=0;hero.x=553;div.x=1360;div.cool=30
+  previewStrike(i)
+  for(let n=0;n<=strokes[i].inkTick;n++)tick(1/120)
+  if(!hero.ink||hero.style!==i)throw Error('Missing contact '+i)
+  return [strokes[i].id,inkFigure(i)]
+ }
+ })`)
+ await page.setContent(game)
+ await page.waitForFunction(()=>window.printContact!=null)
+ const {strikeFiles}=require('./cel-pack.cjs')
+ for(const extra of [false,true]){
+ const list=strikeFiles(extra)
+ for(let i=0;i<list.length;i++){
+  const [id,img]=await page.evaluate(([n,ex])=>ex?printAccent(n):printContact(n),[i,extra])
+  const file=list[i]
+  if(!file.includes('/'+id+'/'))throw Error('Unexpected order '+id)
+  fs.mkdirSync(require('path').dirname(file),{recursive:true})
+  fs.writeFileSync(file,Buffer.from(img,'base64'))
+  console.log(i,id,fs.statSync(file).size)
+ }
+ }
+ }finally{await b.close()}
+})()

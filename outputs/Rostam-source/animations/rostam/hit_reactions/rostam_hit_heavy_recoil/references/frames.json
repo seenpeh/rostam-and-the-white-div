@@ -1,0 +1,23 @@
+{
+  "id": "rostam_hit_heavy_recoil",
+  "width": 864,
+  "height": 528,
+  "anchor": [
+    432,
+    458
+  ],
+  "poses": [
+    {
+      "frame": 7,
+      "time": 0.058333333333333334
+    },
+    {
+      "frame": 24,
+      "time": 0.2
+    },
+    {
+      "frame": 41,
+      "time": 0.3416666666666667
+    }
+  ]
+}

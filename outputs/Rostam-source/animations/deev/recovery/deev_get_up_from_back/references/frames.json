@@ -1,0 +1,23 @@
+{
+  "id": "deev_get_up_from_back",
+  "width": 864,
+  "height": 528,
+  "anchor": [
+    432,
+    458
+  ],
+  "poses": [
+    {
+      "frame": 12,
+      "time": 0.1
+    },
+    {
+      "frame": 44,
+      "time": 0.36666666666666664
+    },
+    {
+      "frame": 77,
+      "time": 0.6416666666666667
+    }
+  ]
+}

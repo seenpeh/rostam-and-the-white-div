@@ -1,0 +1,23 @@
+{
+  "id": "rostam_defeat_collapse",
+  "width": 864,
+  "height": 528,
+  "anchor": [
+    432,
+    458
+  ],
+  "poses": [
+    {
+      "frame": 23,
+      "time": 0.19166666666666668
+    },
+    {
+      "frame": 86,
+      "time": 0.7166666666666667
+    },
+    {
+      "frame": 150,
+      "time": 1.25
+    }
+  ]
+}

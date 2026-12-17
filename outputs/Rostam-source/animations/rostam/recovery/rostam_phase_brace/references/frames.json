@@ -1,0 +1,23 @@
+{
+  "id": "rostam_phase_brace",
+  "width": 864,
+  "height": 528,
+  "anchor": [
+    432,
+    458
+  ],
+  "poses": [
+    {
+      "frame": 15,
+      "time": 0.125
+    },
+    {
+      "frame": 54,
+      "time": 0.45
+    },
+    {
+      "frame": 93,
+      "time": 0.775
+    }
+  ]
+}

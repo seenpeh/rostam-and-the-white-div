@@ -1,0 +1,23 @@
+{
+  "id": "deev_attack_guard_crush",
+  "width": 864,
+  "height": 528,
+  "anchor": [
+    432,
+    458
+  ],
+  "poses": [
+    {
+      "frame": 132,
+      "time": 1.1
+    },
+    {
+      "frame": 181,
+      "time": 1.5083333333333333
+    },
+    {
+      "frame": 215,
+      "time": 1.7916666666666667
+    }
+  ]
+}

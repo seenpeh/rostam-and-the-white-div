@@ -1,0 +1,23 @@
+{
+  "id": "rostam_light_horizontal_swing_03",
+  "width": 864,
+  "height": 528,
+  "anchor": [
+    432,
+    458
+  ],
+  "poses": [
+    {
+      "frame": 28,
+      "time": 0.23333333333333334
+    },
+    {
+      "frame": 44,
+      "time": 0.36666666666666664
+    },
+    {
+      "frame": 59,
+      "time": 0.49166666666666664
+    }
+  ]
+}

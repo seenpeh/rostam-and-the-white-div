@@ -1,0 +1,23 @@
+{
+  "id": "deev_attack_recovery",
+  "width": 864,
+  "height": 528,
+  "anchor": [
+    432,
+    458
+  ],
+  "poses": [
+    {
+      "frame": 21,
+      "time": 0.175
+    },
+    {
+      "frame": 78,
+      "time": 0.65
+    },
+    {
+      "frame": 137,
+      "time": 1.1416666666666666
+    }
+  ]
+}

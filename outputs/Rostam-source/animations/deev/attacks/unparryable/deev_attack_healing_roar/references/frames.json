@@ -1,0 +1,23 @@
+{
+  "id": "deev_attack_healing_roar",
+  "width": 864,
+  "height": 528,
+  "anchor": [
+    432,
+    458
+  ],
+  "poses": [
+    {
+      "frame": 70,
+      "time": 0.5833333333333334
+    },
+    {
+      "frame": 96,
+      "time": 0.8
+    },
+    {
+      "frame": 132,
+      "time": 1.1
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "deev_posture_break_stunned",
+  "width": 864,
+  "height": 528,
+  "anchor": [
+    432,
+    458
+  ],
+  "poses": [
+    {
+      "frame": 51,
+      "time": 0.425
+    },
+    {
+      "frame": 192,
+      "time": 1.6
+    },
+    {
+      "frame": 336,
+      "time": 2.8
+    }
+  ]
+}

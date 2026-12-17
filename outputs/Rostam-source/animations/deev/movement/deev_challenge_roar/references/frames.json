@@ -1,0 +1,23 @@
+{
+  "id": "deev_challenge_roar",
+  "width": 864,
+  "height": 528,
+  "anchor": [
+    432,
+    458
+  ],
+  "poses": [
+    {
+      "frame": 30,
+      "time": 0.25
+    },
+    {
+      "frame": 113,
+      "time": 0.9416666666666667
+    },
+    {
+      "frame": 197,
+      "time": 1.6416666666666666
+    }
+  ]
+}

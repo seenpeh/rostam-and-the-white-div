@@ -1,0 +1,160 @@
+# Rostam and the White Div · Animation catalog
+
+59 clips. Each identifier links to its editable module. Edit the corresponding file and run `node build.cjs` to regenerate this catalog and the game. The game embeds the definitions in the single offline HTML file.
+
+Open the separate Animation Viewer to play, enlarge, step or inspect a clip. Its Copy ID button copies the identifier in the first column. Use the sequence menu for JJJJ, JK, JJK and JJKK. **Impact** advances to a strike. **Key pose** jumps to an extra drawing. **Rig only** and **Joints** reveal the pose beneath it.
+
+Durations use the 120 Hz simulation clock. Cinematic slow motion and hit pauses extend playback. J links open at 70.5%, 73.6%, 75.4% and 81.3% of the light sequence. K can branch at the first two of those points. The second heavy of JJKK can start at 74.7% of Whirling Gale. See [timing and recovery](README.md#combo-timing).
+
+For Rostam, contact denotes the first active tick. The viewer counts the start pose as frame 1. The illustrated tick is inkTick + 1, and the last eligible overlap is 11.2 percentage points beyond the nominal motion marker in the clip. Only the first overlap counts. A posture break lasts 3.18 simulation seconds. Each confirmed hit during that time restores up to 5 HP by default.
+
+The three times on each Deev attack are wind-up, delivery and recovery. Phase, sequence position and a small timing variation affect wind-up. A chain can shorten recovery to 0.182 s. A successful evasion reduces the normal recovery to 82%.
+
+See [joint motion and foot placement](README.md#joint-motion-and-foot-placement) for shoulder travel, elbow path planning, grip constraints, planted soles and how to inspect them in the viewer.
+
+Shared pose anchors are in `motion.js`. The rig and controller blend the selected clip with the current pose. Foot plants, weapon constraints, cloth, stagger overlays and impact physics are evaluated continuously. Adjust healing in `combat-settings.js`.
+
+## Replacement drawings
+
+All eleven strike modules have a contact.webp. Three combo finishers and three Deev wind-ups also have individual secondary drawings. These are the gameplay sprites. The files sit beside the references in each motion folder. The Deev frame numbers assume phase one and the catalog wind-up time.
+
+## Earlier whole-figure pilot
+
+
+The earlier study is preserved under `references/` in the original 52 folders. Its poses predate the current arm lengths and attack timing. Filter the viewer by **AI pilot**. Switch the drawing menu between the current game, original source poses and generated passes. The Joints control overlays the live rig.
+
+The following pilot folders contain registered whole-character WebP drawings. They are excluded from gameplay because the hand positions, reach and silhouettes drift. See [pilot findings](PILOT.md).
+
+- [deev_attack_wide_sweep](animations/deev/attacks/parryable/deev_attack_wide_sweep/pilot/)
+- [rostam_heavy_two_handed_rotational_swing_01](animations/rostam/heavy_attacks/rostam_heavy_two_handed_rotational_swing_01/pilot/)
+- [rostam_light_shoulder_cast_01](animations/rostam/light_attacks/rostam_light_shoulder_cast_01/pilot/)
+
+
+## Deev / Attacks / Parryable
+
+| Animation and file | Duration | Motion | Gameplay |
+| --- | --- | --- | --- |
+| [`deev_attack_delayed_strike`](animations/deev/attacks/parryable/deev_attack_delayed_strike.js)<br>`animations/deev/attacks/parryable/deev_attack_delayed_strike.js` | 1.23 + 0.21 + 0.58 s | Pause on the raised shoulder before committing. | Parry · Rasp 290 ms before impact · 17 damage · Impact at 80.0% of delivery |
+| [`deev_attack_grab`](animations/deev/attacks/parryable/deev_attack_grab.js)<br>`animations/deev/attacks/parryable/deev_attack_grab.js` | 0.83 + 0.24 + 0.7 s | Gather both arms, reach and lift on a confirmed catch. | Parry · Rasp 304 ms before impact · 19 damage · Impact at 77.0% of delivery<br>[gather, frame 73](animations/deev/attacks/parryable/deev_attack_grab/gather.webp) |
+| [`deev_attack_short_jab`](animations/deev/attacks/parryable/deev_attack_short_jab.js)<br>`animations/deev/attacks/parryable/deev_attack_short_jab.js` | 0.51 + 0.167 + 0.38 s | Shift weight forward and extend the far fist. | Parry · Rasp 272 ms before impact · 10 damage · Impact at 76.0% of delivery |
+| [`deev_attack_wide_sweep`](animations/deev/attacks/parryable/deev_attack_wide_sweep.js)<br>`animations/deev/attacks/parryable/deev_attack_wide_sweep.js` | 0.77 + 0.245 + 0.52 s | Pull the claw behind the shoulder, then sweep out low. | Parry · Rasp 308 ms before impact · 14 damage · Impact at 79.0% of delivery<br>[draw back, frame 67](animations/deev/attacks/parryable/deev_attack_wide_sweep/draw_back.webp) |
+
+## Deev / Attacks / Unparryable
+
+| Animation and file | Duration | Motion | Gameplay |
+| --- | --- | --- | --- |
+| [`deev_attack_ground_stomp`](animations/deev/attacks/unparryable/deev_attack_ground_stomp.js)<br>`animations/deev/attacks/unparryable/deev_attack_ground_stomp.js` | 1.36 + 0.365 + 1.402 s | Roar, shift onto one leg, raise the knee and stamp out a travelling wave. | Unparryable · Evade · 19 damage · Impact at 84.0% of delivery<br>[lift, frame 133](animations/deev/attacks/unparryable/deev_attack_ground_stomp/lift.webp) |
+| [`deev_attack_guard_crush`](animations/deev/attacks/unparryable/deev_attack_guard_crush.js)<br>`animations/deev/attacks/unparryable/deev_attack_guard_crush.js` | 1.295 + 0.28 + 0.42 s | Cross the forearms, then batter the guard forward. | Unparryable · Break with heavy · 15 damage · Impact at 77.0% of delivery |
+| [`deev_attack_healing_roar`](animations/deev/attacks/unparryable/deev_attack_healing_roar.js)<br>`animations/deev/attacks/unparryable/deev_attack_healing_roar.js` | 0.683 + 0.16 + 0.37 s | Gather a breath before a healing roar. | Unparryable · Interrupt with light · 13 damage · Impact at 70.0% of delivery |
+| [`deev_attack_leaping_slam`](animations/deev/attacks/unparryable/deev_attack_leaping_slam.js)<br>`animations/deev/attacks/unparryable/deev_attack_leaping_slam.js` | 0.72 + 0.69 + 1.079 s | Crouch and arc forward into a two-fist landing. | Unparryable · Evade · 17 damage · Impact at 91.2% of delivery |
+| [`deev_attack_overhead_smash`](animations/deev/attacks/unparryable/deev_attack_overhead_smash.js)<br>`animations/deev/attacks/unparryable/deev_attack_overhead_smash.js` | 0.92 + 0.305 + 1.295 s | Lift both fists high, then drive them into the ground. | Unparryable · Evade · 21 damage · Impact at 85.0% of delivery |
+
+## Deev / Hit reactions
+
+| Animation and file | Duration | Motion | Gameplay |
+| --- | --- | --- | --- |
+| [`deev_defeat_fall`](animations/deev/hit_reactions/deev_defeat_fall.js)<br>`animations/deev/hit_reactions/deev_defeat_fall.js` | 2.9 s | Buckle and fold forward after the final slam. | Regular defeat |
+| [`deev_parried_wrist_bind`](animations/deev/hit_reactions/deev_parried_wrist_bind.js)<br>`animations/deev/hit_reactions/deev_parried_wrist_bind.js` | 0.116 s | Hold the striking wrist at the mace before pulling it away. | Successful parry |
+| [`deev_recoil_crescent`](animations/deev/hit_reactions/deev_recoil_crescent.js)<br>`animations/deev/hit_reactions/deev_recoil_crescent.js` | 0.336 s | The ribcage rises before the head snaps back. | Combo finisher on exposed target · Overridden by a launch |
+| [`deev_recoil_gale`](animations/deev/hit_reactions/deev_recoil_gale.js)<br>`animations/deev/hit_reactions/deev_recoil_gale.js` | 0.381 s | Twist around the waist and let the near wrist fly wide. | Combo finisher on exposed target · Overridden by a launch |
+| [`deev_recoil_impact`](animations/deev/hit_reactions/deev_recoil_impact.js)<br>`animations/deev/hit_reactions/deev_recoil_impact.js` | Exponential decay, 125 ms time constant | Carry the impact direction up the spine and into the head. | Amplitude follows hit strength and guard state |
+| [`deev_recoil_mountain`](animations/deev/hit_reactions/deev_recoil_mountain.js)<br>`animations/deev/hit_reactions/deev_recoil_mountain.js` | 0.448 s | Buckle at both knees, with the horns pitching toward the ground. | Combo finisher on exposed target · Overridden by a launch |
+| [`deev_recoil_rotation`](animations/deev/hit_reactions/deev_recoil_rotation.js)<br>`animations/deev/hit_reactions/deev_recoil_rotation.js` | 0.315 s | Twist across the waist and throw the far shoulder open. | Heavy on exposed target · Overridden by a launch |
+| [`deev_recoil_slam`](animations/deev/hit_reactions/deev_recoil_slam.js)<br>`animations/deev/hit_reactions/deev_recoil_slam.js` | 0.315 s | Fold down under the weight of the overhead. | Heavy on exposed target · Overridden by a launch |
+| [`deev_recoil_spin`](animations/deev/hit_reactions/deev_recoil_spin.js)<br>`animations/deev/hit_reactions/deev_recoil_spin.js` | 0.315 s | Carry the near arm back with the spinning blow. | Heavy on exposed target · Overridden by a launch |
+| [`deev_recoil_uppercut`](animations/deev/hit_reactions/deev_recoil_uppercut.js)<br>`animations/deev/hit_reactions/deev_recoil_uppercut.js` | 0.315 s | Lift the chin and shoulders in recoil. | Heavy on exposed target · Overridden by a launch |
+
+## Deev / Movement
+
+| Animation and file | Duration | Motion | Gameplay |
+| --- | --- | --- | --- |
+| [`deev_challenge_roar`](animations/deev/movement/deev_challenge_roar.js)<br>`animations/deev/movement/deev_challenge_roar.js` | 1.87 / 2.12 / 2.55 s | Open the arms and bellow. | Intro, phase change or Rostam defeat |
+| [`deev_idle_guard`](animations/deev/movement/deev_idle_guard.js)<br>`animations/deev/movement/deev_idle_guard.js` | 2.544 s loop | Guard with shifting shoulders and breathing. | Combat idle |
+| [`deev_pursuit_stride`](animations/deev/movement/deev_pursuit_stride.js)<br>`animations/deev/movement/deev_pursuit_stride.js` | 0.757 s per cycle | Stride with rolling shoulders and alternating arm swings. | Approach · Up to 244 stage units/s |
+| [`deev_title_guard`](animations/deev/movement/deev_title_guard.js)<br>`animations/deev/movement/deev_title_guard.js` | 2.544 s loop | Hunch toward Rostam in the title spread. | Title only |
+
+## Deev / Posture break
+
+| Animation and file | Duration | Motion | Gameplay |
+| --- | --- | --- | --- |
+| [`deev_knockdown_finisher`](animations/deev/posture_break/deev_knockdown_finisher.js)<br>`animations/deev/posture_break/deev_knockdown_finisher.js` | 1.005 s | Reel backward, fly and land heavily on the back. | 0.565 s flight · 0.44 s prone · Hold on a lethal blow |
+| [`deev_posture_break_stunned`](animations/deev/posture_break/deev_posture_break_stunned.js)<br>`animations/deev/posture_break/deev_posture_break_stunned.js` | 3.18 s | Rock back, drop the wrists and sag forward. | Full posture · 5× damage · On-hit health recovery · First heavy launches |
+
+## Deev / Recovery
+
+| Animation and file | Duration | Motion | Gameplay |
+| --- | --- | --- | --- |
+| [`deev_attack_recovery`](animations/deev/recovery/deev_attack_recovery.js)<br>`animations/deev/recovery/deev_attack_recovery.js` | 0.182–1.402 s | Settle into the last pose and lift back into guard. | Uses the attack’s recovery · Short link in chains |
+| [`deev_get_up_from_back`](animations/deev/recovery/deev_get_up_from_back.js)<br>`animations/deev/recovery/deev_get_up_from_back.js` | 0.725 s | Tuck the knees, push up and regain the current stance. | Returns to stagger if time remains |
+| [`deev_grab_release`](animations/deev/recovery/deev_grab_release.js)<br>`animations/deev/recovery/deev_grab_release.js` | 0.74 s | Pull the captured warrior up and fling him away. | Only after a successful grab |
+| [`deev_guard_open`](animations/deev/recovery/deev_guard_open.js)<br>`animations/deev/recovery/deev_guard_open.js` | 1.277–1.604 s | Sag into an exposed stance and recover the guard. | Guard crush, parry or interrupted roar |
+
+## Rostam / Combo finishers
+
+| Animation and file | Duration | Motion | Gameplay |
+| --- | --- | --- | --- |
+| [`rostam_combo_crescent_lift`](animations/rostam/combo_finishers/rostam_combo_crescent_lift.js)<br>`animations/rostam/combo_finishers/rostam_combo_crescent_lift.js` | 1.3 s | Catch the low rebound in both hands. Sink onto the rear leg and drive the whole body up in a narrow crescent. | J → K · Two hands · 3.5× · 77 base, 385 stagger · 27 stamina · Contact at 61.5% · 500 ms recovery<br>[Impact, frame 97](animations/rostam/combo_finishers/rostam_combo_crescent_lift/contact.webp) · [crest, frame 122](animations/rostam/combo_finishers/rostam_combo_crescent_lift/crest.webp) |
+| [`rostam_combo_mountain_fall`](animations/rostam/combo_finishers/rostam_combo_mountain_fall.js)<br>`animations/rostam/combo_finishers/rostam_combo_mountain_fall.js` | 1.3 s | Step through the backhand, hoist the mace from behind the far shoulder and drop to a low kneeling crush. Pause under the load, then climb back to guard. | J → J → K → K · Two hands · 4.5× · 99 base, 495 stagger · 39 stamina · Contact at 52.6% · 617 ms recovery<br>[Impact, frame 83](animations/rostam/combo_finishers/rostam_combo_mountain_fall/contact.webp) · [settle, frame 102](animations/rostam/combo_finishers/rostam_combo_mountain_fall/settle.webp) |
+| [`rostam_combo_whirling_gale`](animations/rostam/combo_finishers/rostam_combo_whirling_gale.js)<br>`animations/rostam/combo_finishers/rostam_combo_whirling_gale.js` | 1.3 s | Carry the rising stroke around the near shoulder. Unwind into a broad backhand at the waist and fold onto the front leg. | J → J → K · Two hands · 4× · 88 base, 440 stagger · 32 stamina · Contact at 56.4% · 567 ms recovery, can link K early<br>[Impact, frame 89](animations/rostam/combo_finishers/rostam_combo_whirling_gale/contact.webp) · [coil, frame 59](animations/rostam/combo_finishers/rostam_combo_whirling_gale/coil.webp) |
+
+## Rostam / Defense
+
+| Animation and file | Duration | Motion | Gameplay |
+| --- | --- | --- | --- |
+| [`rostam_parry_brace`](animations/rostam/defense/rostam_parry_brace.js)<br>`animations/rostam/defense/rostam_parry_brace.js` | 0.57 s | Set the stance low and brace the shaft across the incoming arm. | L · 7 stamina · 205 ms active · First 78 ms perfect |
+| [`rostam_parry_counter`](animations/rostam/defense/rostam_parry_counter.js)<br>`animations/rostam/defense/rostam_parry_counter.js` | 0.443 s | Absorb the clash, drive the arm away and open a counter. | Refill stamina · +35 posture or +42 on perfect timing |
+
+## Rostam / Dodges
+
+| Animation and file | Duration | Motion | Gameplay |
+| --- | --- | --- | --- |
+| [`rostam_dodge_backward_skid`](animations/rostam/dodges/rostam_dodge_backward_skid.js)<br>`animations/rostam/dodges/rostam_dodge_backward_skid.js` | 0.467 s | Drive the boots backward and sink over the trailing leg. | Space away or neutral · 27 stamina · 262 ms invulnerability |
+| [`rostam_dodge_forward_slide`](animations/rostam/dodges/rostam_dodge_forward_slide.js)<br>`animations/rostam/dodges/rostam_dodge_forward_slide.js` | 0.467 s | Carry the mace behind the low sliding body. | Space toward the Deev from stillness · 27 stamina · 262 ms invulnerability |
+| [`rostam_dodge_shoulder_roll`](animations/rostam/dodges/rostam_dodge_shoulder_roll.js)<br>`animations/rostam/dodges/rostam_dodge_shoulder_roll.js` | 0.467 s | Tuck into a shoulder roll and open into a landing step. | Space forward at speed, through a ground strike or with depth · 27 stamina · 262 ms invulnerability |
+
+## Rostam / Heavy attacks
+
+| Animation and file | Duration | Motion | Gameplay |
+| --- | --- | --- | --- |
+| [`rostam_heavy_overhead_slam_01`](animations/rostam/heavy_attacks/rostam_heavy_overhead_slam_01.js)<br>`animations/rostam/heavy_attacks/rostam_heavy_overhead_slam_01.js` | 1.3 s | Lift above the helmet, hang, drive down and settle into bent knees. | K · Two hands · 66 base, 330 stagger · 29 stamina · Contact at 59.6%<br>[Impact, frame 94](animations/rostam/heavy_attacks/rostam_heavy_overhead_slam_01/contact.webp) |
+| [`rostam_heavy_rising_uppercut_02`](animations/rostam/heavy_attacks/rostam_heavy_rising_uppercut_02.js)<br>`animations/rostam/heavy_attacks/rostam_heavy_rising_uppercut_02.js` | 1.3 s | Sink to the rear foot before rising into an extended lifting arc. | K → K · Two hands · 66 base, 330 stagger · 26 stamina · Contact at 59.0%<br>[Impact, frame 93](animations/rostam/heavy_attacks/rostam_heavy_rising_uppercut_02/contact.webp) |
+| [`rostam_heavy_spinning_strike_03`](animations/rostam/heavy_attacks/rostam_heavy_spinning_strike_03.js)<br>`animations/rostam/heavy_attacks/rostam_heavy_spinning_strike_03.js` | 1.3 s | Pivot on alternate heels and carry a full turn into a spinning blow. | K → K → K · Two hands · 66 base, 330 stagger · 33 stamina · Contact at 62.8%<br>[Impact, frame 99](animations/rostam/heavy_attacks/rostam_heavy_spinning_strike_03/contact.webp) |
+| [`rostam_heavy_two_handed_rotational_swing_01`](animations/rostam/heavy_attacks/rostam_heavy_two_handed_rotational_swing_01.js)<br>`animations/rostam/heavy_attacks/rostam_heavy_two_handed_rotational_swing_01.js` | 1.3 s | Coil toward the far plane, accelerate across the chest and brake against the lead hip. | Shift + K · Two hands · 66 base, 330 stagger · 30 stamina · Contact at 61.5%<br>[Impact, frame 97](animations/rostam/heavy_attacks/rostam_heavy_two_handed_rotational_swing_01/contact.webp) |
+
+## Rostam / Hit reactions
+
+| Animation and file | Duration | Motion | Gameplay |
+| --- | --- | --- | --- |
+| [`rostam_defeat_collapse`](animations/rostam/hit_reactions/rostam_defeat_collapse.js)<br>`animations/rostam/hit_reactions/rostam_defeat_collapse.js` | 1.42 s | Fall to the knees and bow over the mace. | Lethal hit · Hold for defeat |
+| [`rostam_grab_suspended`](animations/rostam/hit_reactions/rostam_grab_suspended.js)<br>`animations/rostam/hit_reactions/rostam_grab_suspended.js` | 0.298 s | Draw the legs up during the Deev’s lifting grab. | Failed grab parry · Leads into backward throw |
+| [`rostam_hit_heavy_recoil`](animations/rostam/hit_reactions/rostam_hit_heavy_recoil.js)<br>`animations/rostam/hit_reactions/rostam_hit_heavy_recoil.js` | 0.39 s | Reel, sink and brace through a delayed strike. | Hard hit without a launch |
+| [`rostam_hit_light_recoil`](animations/rostam/hit_reactions/rostam_hit_light_recoil.js)<br>`animations/rostam/hit_reactions/rostam_hit_light_recoil.js` | 0.292 s | Short impact flinch, braced step and return to guard. | Normal hit without a launch |
+| [`rostam_knockdown_backward`](animations/rostam/hit_reactions/rostam_knockdown_backward.js)<br>`animations/rostam/hit_reactions/rostam_knockdown_backward.js` | 0.663 s | Rotate backward, land on the shoulders and settle. | 0.405 s flight · 0.258 s prone · Starts after any grab hold |
+
+## Rostam / Light attacks
+
+| Animation and file | Duration | Motion | Gameplay |
+| --- | --- | --- | --- |
+| [`rostam_light_diagonal_swing_04`](animations/rostam/light_attacks/rostam_light_diagonal_swing_04.js)<br>`animations/rostam/light_attacks/rostam_light_diagonal_swing_04.js` | 0.65 s | Draw behind the high shoulder and cut down across the far knee. The free arm fans out behind the ribs. | J → J → J → J · One hand · 22 base, 110 stagger · 13 stamina · Contact at 56.4%<br>[Impact, frame 45](animations/rostam/light_attacks/rostam_light_diagonal_swing_04/contact.webp) |
+| [`rostam_light_horizontal_swing_03`](animations/rostam/light_attacks/rostam_light_horizontal_swing_03.js)<br>`animations/rostam/light_attacks/rostam_light_horizontal_swing_03.js` | 0.65 s | Level waist-high sweep with a planted lead foot and an open counterbalancing arm. | J → J → J · One hand · 22 base, 110 stagger · 12 stamina · Contact at 57.7%<br>[Impact, frame 46](animations/rostam/light_attacks/rostam_light_horizontal_swing_03/contact.webp) |
+| [`rostam_light_reverse_sweep_02`](animations/rostam/light_attacks/rostam_light_reverse_sweep_02.js)<br>`animations/rostam/light_attacks/rostam_light_reverse_sweep_02.js` | 0.65 s | Dip the head behind the far hip and roll it upward through the ribs. | J → J · One hand · 22 base, 110 stagger · 9 stamina · Contact at 55.1%<br>[Impact, frame 44](animations/rostam/light_attacks/rostam_light_reverse_sweep_02/contact.webp) |
+| [`rostam_light_shoulder_cast_01`](animations/rostam/light_attacks/rostam_light_shoulder_cast_01.js)<br>`animations/rostam/light_attacks/rostam_light_shoulder_cast_01.js` | 0.65 s | Lift in one hand over the helmet. Drop the chest behind a vertical blow and sink into the rebound. | J · One hand · 22 base, 110 stagger · 8 stamina · Contact at 52.6%<br>[Impact, frame 42](animations/rostam/light_attacks/rostam_light_shoulder_cast_01/contact.webp) |
+
+## Rostam / Movement
+
+| Animation and file | Duration | Motion | Gameplay |
+| --- | --- | --- | --- |
+| [`rostam_idle_guard`](animations/rostam/movement/rostam_idle_guard.js)<br>`animations/rostam/movement/rostam_idle_guard.js` | 2.205 s loop | Breathing stance with a subtle shift of the mace. | Combat idle |
+| [`rostam_run_forward`](animations/rostam/movement/rostam_run_forward.js)<br>`animations/rostam/movement/rostam_run_forward.js` | 0.486 s cycle at full speed | Lower the trunk and drive through alternating, longer strides. | 432 stage units/s · 105 per step |
+| [`rostam_title_guard`](animations/rostam/movement/rostam_title_guard.js)<br>`animations/rostam/movement/rostam_title_guard.js` | 2.205 s loop | High guard in the illustrated title spread. | Title only |
+| [`rostam_turn_and_stop`](animations/rostam/movement/rostam_turn_and_stop.js)<br>`animations/rostam/movement/rostam_turn_and_stop.js` | 0.218 s settle | Turn through the frontal view and gather the trailing boot. | Overlay on gait and idle · Automatic tracking |
+| [`rostam_walk_backward`](animations/rostam/movement/rostam_walk_backward.js)<br>`animations/rostam/movement/rostam_walk_backward.js` | 0.612 s cycle or 0.909 s with Shift | Take short heel-led steps with a braced, backward lean. | 268 or 143 stage units/s · Remain oriented toward the Deev |
+| [`rostam_walk_forward`](animations/rostam/movement/rostam_walk_forward.js)<br>`animations/rostam/movement/rostam_walk_forward.js` | 0.908 s cycle at full speed | Step forward with both hands keeping the head high. | Shift · 185 stage units/s · 84 per step |
+
+## Rostam / Recovery
+
+| Animation and file | Duration | Motion | Gameplay |
+| --- | --- | --- | --- |
+| [`rostam_finishing_slam`](animations/rostam/recovery/rostam_finishing_slam.js)<br>`animations/rostam/recovery/rostam_finishing_slam.js` | 1.433 s | Deliver the final overhead in the victory close-up. | Finishing scene · Impact at 0.853 s |
+| [`rostam_get_up_from_back`](animations/rostam/recovery/rostam_get_up_from_back.js)<br>`animations/rostam/recovery/rostam_get_up_from_back.js` | 0.525 s | Roll to the hip, bring the feet under the body and stand. | Control returns at the end · 85 ms protection after rising |
+| [`rostam_phase_brace`](animations/rostam/recovery/rostam_phase_brace.js)<br>`animations/rostam/recovery/rostam_phase_brace.js` | 0.88 s | Plant and shield the body from the new phase roar. | Phase transition · Control locked |
