@@ -9,7 +9,7 @@ const fs=require('fs'),path=require('path'),{chromium}=require('playwright')
  const clip=clips[id],heroic=id.startsWith('rostam')
  active=id;capture(clip)
  const f=clip.kind?clip.wind+clip.delivery*clip.hit:0
- const phases=clip.kind?[clip.wind*.85/f* f/(clip.wind+clip.delivery+clip.recovery),f/(clip.wind+clip.delivery+clip.recovery),.9]:clip.slot!=null?[.35,clip.inkTick/(frames.length-1),.75]:[.13,.5,.88]
+ const phases=clip.kind?[clip.wind*.85/f* f/(clip.wind+clip.delivery+clip.recovery),f/(clip.wind+clip.delivery+clip.recovery),.9]:clip.slot!=null?[.35,frames.findIndex(f=>f.p.ink)/(frames.length-1),.75]:[.13,.5,.88]
  return phases.map(q=>{
  const n=Math.round((frames.length-1)*q),{p,t}=frames[n]
  tm=t;let rig=rigCache.get(p),s=heroic?.247:.317

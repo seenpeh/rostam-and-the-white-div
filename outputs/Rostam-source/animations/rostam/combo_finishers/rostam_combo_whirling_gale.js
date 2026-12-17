@@ -2,7 +2,7 @@ register({
  id:'rostam_combo_whirling_gale',
  duration:1.30,
  description:"Carry the rising stroke around the near shoulder. Unwind into a broad backhand at the waist and fold onto the front leg.",
- properties:"J → J → K · Two hands · 4× · 88 base, 440 stagger · 32 stamina · Contact at 56.4% · 567 ms recovery, can link K early",
+ properties:"J → J → K · Two hands · 4× · 88 base, 440 stagger · 32 stamina · Contact at 56.4% · 433 ms recovery, can link K early",
  accent:{index:1,tick:58,name:"coil"},
  slot:9, inkTick:88, power:4, contact:88/156, cost:32, step:44, bend:.55, push:229, angle:.065,
  depth:[58,173,281,273,224,228,303,195,44,-85,-172,-155,-96,-27,46,58],

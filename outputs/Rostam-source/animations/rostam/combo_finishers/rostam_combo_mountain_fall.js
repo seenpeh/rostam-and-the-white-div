@@ -2,7 +2,7 @@ register({
  id:'rostam_combo_mountain_fall',
  duration:1.30,
  description:"Step through the backhand, hoist the mace from behind the far shoulder and drop to a low kneeling crush. Pause under the load, then climb back to guard.",
- properties:"J → J → K → K · Two hands · 4.5× · 99 base, 495 stagger · 39 stamina · Contact at 52.6% · 617 ms recovery",
+ properties:"J → J → K → K · Two hands · 4.5× · 99 base, 495 stagger · 39 stamina · Contact at 52.6% · 475 ms recovery",
  accent:{index:2,tick:101,name:"settle"},
  slot:10, inkTick:82, power:4.5, contact:81/156, cost:39, step:51, bend:1.73, push:191, angle:1.51,
  depth:[58,-129,-185,-158,-107,-47,4,38,56,73,85,124,166,129,101,58],

@@ -1,5 +1,5 @@
 const bank=SOUNDBANK
-let audio,master,impulse,bankBuffer,beat=0,musicTime=0,breathing=0,growling=0
+let audio,effectBus,master,impulse,bankBuffer,beat=0,musicTime=0,breathing=0,growling=0
 const samplesReady=(async()=>{
  const decoder=new OfflineAudioContext(1,1,32000)
  bankBuffer=await decoder.decodeAudioData(Uint8Array.from(atob(bank.data),s=>s.charCodeAt(0)).buffer)
@@ -10,11 +10,17 @@ function startAudio(){
  if(!audio){
   audio=new AudioContext({latencyHint:'interactive'})
   master=audio.createGain();master.gain.value=muted?0:.42
+  effectBus=audio.createGain();effectBus.connect(master)
+  if(typeof pulseAccent==='function')effectBus.gain.value=comfort.effectsLevel/100
   let compressor=audio.createDynamicsCompressor()
   compressor.threshold.value=-10;compressor.knee.value=10;compressor.ratio.value=5
   const filter=audio.createBiquadFilter()
   filter.type='highpass';filter.frequency.value=51;filter.Q.value=.57
-  master.connect(filter);filter.connect(compressor);compressor.connect(audio.destination)
+  master.connect(filter);filter.connect(compressor)
+  if(typeof pulseAccent==='function'){
+   const trim=audio.createGain();trim.gain.value=.71
+   compressor.connect(trim).connect(audio.destination)
+  }else compressor.connect(audio.destination)
   impulse=audio.createConvolver()
   const tail=audio.createBuffer(2,audio.sampleRate*1.68,audio.sampleRate)
   for(let j=0;j<2;j++){
@@ -22,7 +28,7 @@ function startAudio(){
    for(let i=0;i<a.length;i++)a[i]=i/audio.sampleRate<.034?0:rand(-1,1)*pow(1-i/a.length,3.6)
   }
   const wet=audio.createGain();wet.gain.value=.244
-  impulse.buffer=tail;impulse.connect(wet);wet.connect(master)
+  impulse.buffer=tail;impulse.connect(wet);wet.connect(effectBus)
  }
  if(audio.state==='suspended')audio.resume()
  }catch{}
@@ -36,7 +42,7 @@ function playSample(name,vol=1,rate=1,when=0,len=10,pan=0,bend=0){
  g.gain.setValueAtTime(vol,t);g.gain.setValueAtTime(vol,endTime-min(len*.24,.137,dur/rate*.2));g.gain.linearRampToValueAtTime(0,endTime)
  o.connect(g);let out=g
  if(pan&&audio.createStereoPanner){out=audio.createStereoPanner();out.pan.value=pan;g.connect(out)}
- out.connect(master);out.connect(impulse);o.start(t,at,dur);o.stop(endTime+.012)
+ out.connect(effectBus);out.connect(impulse);o.start(t,at,dur);o.stop(endTime+.012)
 }
 let exertion=0
 function sound(name){
@@ -46,6 +52,7 @@ function sound(name){
  let t=audio.currentTime,pan=clamp(((boss?div:hero).x-800)/1450,-.5,.5)
  function play(k,v,r=1,dt=0){playSample(k,v,r,t+dt,9,pan)}
  const pitch=rand(.944,1.059)
+ if(typeof pulseAccent==='function')pulseAccent(name,t,play,pitch)
  if(name==='low'){play('daf',.78,.91);play('tom',.57,.74,.087);return}
  if(name==='hurt'){play('hit',1.08,.79*pitch);play('grunt',.89,pitch);play('leather',.4,1,.063);return}
  if(name==='catchBreath'){
@@ -75,6 +82,7 @@ function sound(name){
  }
  if(name==='exert')name=hero.style%2?'exert2':'exert'
  let volume=({step:.39,tread:.63,breath:.29,gasp:.47,huff:.36,exert:.63,exert2:.59,heave:.76,heave2:.76,shout:.81,bark:.69,effort:.73,drive:.72,leather:.245,swish:.59,heavy:.88,parry:1.13,roar:.91,growl:.62,drag:.52,claw:.67,snarl:.67,painDiv:.71,crush:1.11,smash:1.09,bell:.401,stompRoar:1.03})[name]??.78
+ if(typeof pulseAccent==='function'&&div.state==='stun'&&(name==='crush'||name==='hit'))volume*=1.42
  play(name,volume*rand(.945,1.045),name==='bell'?1:pitch)
 }
 // Original santur call and response. Scale degrees 0 through 7.

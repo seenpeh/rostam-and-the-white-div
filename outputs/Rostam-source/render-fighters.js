@@ -280,7 +280,8 @@ function drawDiv(d,t,raw=false){
  move(x,y,roll)
  beastLeg(legs[1],1,0)
  beastLeg(legs[0],0,d.kind==='quake'?carmine:0)
- beastArm(arms[1],1,d.kind==='jab'?cue:0,fistGlow)
+ const crossed=d.kind==='guard'&&(d.state==='wind'||d.state==='strike'&&q<.45)
+ if(!crossed)beastArm(arms[1],1,d.kind==='jab'?cue:0,fistGlow)
  move(0,0,lean)
  sprite('body',0,0,199,804)
  end()
@@ -298,6 +299,7 @@ function drawDiv(d,t,raw=false){
  if(d.kind==='howl')ember(-174,44,-.32,.7,carmine)
  end()
  end()
+ if(crossed)beastArm(arms[1],1,0,fistGlow)
  beastArm(arms[0],0,cue,fistGlow)
  end()
 }

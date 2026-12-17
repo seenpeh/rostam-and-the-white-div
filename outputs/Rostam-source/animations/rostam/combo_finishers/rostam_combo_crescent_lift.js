@@ -2,7 +2,7 @@ register({
  id:'rostam_combo_crescent_lift',
  duration:1.30,
  description:"Catch the low rebound in both hands. Sink onto the rear leg and drive the whole body up in a narrow crescent.",
- properties:"J → K · Two hands · 3.5× · 77 base, 385 stagger · 27 stamina · Contact at 61.5% · 500 ms recovery",
+ properties:"J → K · Two hands · 3.5× · 77 base, 385 stagger · 27 stamina · Contact at 61.5% · 383 ms recovery",
  accent:{index:0,tick:121,name:"crest"},
  slot:8, inkTick:96, power:3.5, contact:80/130, cost:27, step:41, bend:-1.36, push:148, angle:-1.32,
  depth:[58,82,146,221,257,265,222,148,58,31,14,42,128,140,114,58],

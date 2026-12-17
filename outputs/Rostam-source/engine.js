@@ -1,16 +1,21 @@
+// Playback uses authored pose time. Defensive windows and AI use fight time.
+const agility=1.3,dodgeCooldown=.793/agility
+let tension=0,crimson=0,night=0,previousTip='',lostAt=0
+const lossAge=()=>(performance.now()-lostAt)/1000
+const retryDelay=10
 let waves=[],swatches=[],strain=0,tip='',guide=false
 let mode='title',mt=0,tm=0,elapsed=0,paused=false,muted=false,hitstop=0,slow=0,shake=0,flash=0,flashCol='',hero,div,particles=[],rings=[],trails=[],held={},queue=null,cam=800,zoom=1,attempts=0,stats,blood=0
 const state=(p,a,dur=1)=>{p.state=a;p.t=0;p.dur=dur;p.hit=false;p.ink=false}
 const ratio=p=>clamp(p.t/p.dur)
 function reset(title=false){
  mode=title?'title':'intro';mt=0;elapsed=0;cam=800;paused=false
- zoom=1;particles=[];rings=[];trails=[];queue=null;held={}
+ tension=crimson=night=0;zoom=1;particles=[];rings=[];trails=[];queue=null;held={}
  hitstop=slow=shake=flash=blood=0
  stats={launches:0,falls:0,parries:0,hits:0,damage:0,breaks:0,interrupts:0,dodges:0,healed:0,moves:moves.map(()=>0)}
  clearPigment();waves=[];swatches=[];strain=0;tip='';guide=false;beat=musicTime=0
  function actor(x,hp,face,pose){return{x,y:724,face,hp,max:hp,trail:hp,state:'idle',t:0,dur:1,pose:pose.slice(),walk:0,gait:0,air:0,vx:0,lit:0}}
  hero={look:1,...actor(title?274:402,100,1,[...ready,58]),bloom:0,healStart:0,runSpeed:0,depthSpeed:0,turn:0,braking:0,tether:0,drag:0,energy:100,rest:0,last:'',inv:0,link:-1,combo:0,chain:0,cd:0,parryCD:0}
- div={...actor(title?1371:1190,2940,-1,guard),posture:0,rest:0,miss:0,blocks:0,last:'',phase:1,count:0,seq:[],cool:1.1,recoil:0,bend:0,force:0}
+ div={...actor(title?1371:1190,4200,-1,guard),posture:0,rest:0,miss:0,blocks:0,last:'',phase:1,count:0,seq:[],cool:1.1,recoil:0,bend:0,force:0}
  if(title){hero.pose=[...heroTarget(hero,tm),58];div.pose=divTarget(div,tm)}
  if(!title){attempts++;sound('bell');state(div,'roar',1.87)}
 }
@@ -23,11 +28,13 @@ function action(key){
   if(['fight','intro','transition'].includes(mode)){paused=!paused;held={};queue=null;if(paused)sound('leather')}
   return
  }
+ if(mode==='death'||mode==='lost'&&lossAge()<retryDelay)return
  if(key==='r'){reset();return}
  if(paused){if(key==='enter')paused=false;return}
  if(mode==='title'||mode==='lost'||mode==='won'){if(key==='enter'||key===' ')reset();return}
  if(mode==='intro'&&['enter',' ','j','k','l'].includes(key)){change('fight');state(div,'idle');div.cool=.7;return}
  if(mode==='fight'&&['j','k','l',' '].includes(key)){
+  if(key==='l'&&tryParry())return
   const rotary=key==='k'&&!!held.shift
   const pursuit=hero.state==='attack'&&hero.style===9&&key==='k'&&!rotary
   const time=pursuit?.25:(key==='j'||key==='k')?.18:.216
@@ -105,6 +112,7 @@ function advanceFall(p,dt){
 }
 function auraStrength(d){
  if(d.hit||!['wind','strike'].includes(d.state)||moveset[d.kind][7]==='parry')return 0
+ if(d.kind==='guard'&&d.state==='wind')return .65+.25*cos(12*d.t)
  const left=contact(d)
  return ease(.398,.239,left)*ease(-.012,.052,left)
 }
@@ -114,7 +122,19 @@ function spend(cost,rest){
  if(h.energy<cost){strain=.36;return false}
  h.energy-=cost;h.rest=rest;return true
 }
+// A press can land between fixed updates, even during hit-stop. A forced
+// fall is not a player action. Buffer L through the end of a heavy or fall.
+function tryParry(){
+ const h=hero
+ if(h.state==='fallen'||h.state==='attack'&&!isLight(h.style)||h.parryCD>0||!spend(7,.59))return false
+ unlink(h);queue=null;swatches=[]
+ h.inv=h.drag=h.runSpeed=h.depthSpeed=0
+ h.face=sign(div.x-h.x)||h.face;h.entry=h.pose.slice()
+ state(h,'parry',clips.rostam_parry_brace.duration);h.parryCD=.59;sound('leather')
+ return true
+}
 function player(dt){
+ const pace=dt*agility
  const h=hero,d=div,[mx,my]=axes()
  let a=h.state,q=ratio(h)
  for(let k of ['inv','cd','parryCD','chain','rest'])h[k]-=dt
@@ -125,7 +145,7 @@ function player(dt){
  if(queue){
   queue.time-=dt
   const key=queue.key,defense=key==='l'||key===' '
-  const can=a==='idle'||a==='counter'&&q>.51||a==='attack'&&q>=cancelPoint(h,key,defense,queue.rotary)
+  const can=key==='l'||a==='idle'||a==='counter'&&q>.51||a==='attack'&&q>=cancelPoint(h,key,defense,queue.rotary)
   if(can){
    const facing=sign(d.x-h.x)||h.face
    if(key===' '&&h.cd<=0){
@@ -136,23 +156,22 @@ function player(dt){
      const lowDanger=incoming&&['quake','leap','smash'].includes(d.kind)||waves.length>0
      h.evasion=dir!==facing?'skid':lowDanger||my!==0||h.runSpeed*dir>262?'roll':'slide'
      h.entry=h.pose.slice();h.face=facing;h.evadeDir=dir;h.rollY=my
-     h.inv=.262;h.cd=.793;unlink(h);state(h,'dodge',dodges[h.evasion].duration)
+     h.inv=.262;h.cd=dodgeCooldown;unlink(h);state(h,'dodge',dodges[h.evasion].duration)
      sound('dash');dust(h.x,h.y,h.evasion==='skid'?7:11,-dir)
     }
     queue=null
-   }else if(key==='l'&&h.parryCD<=0){
-    if(spend(7,.59)){unlink(h);h.face=facing;h.entry=h.pose.slice();state(h,'parry',clips.rostam_parry_brace.duration);h.parryCD=.59;sound('leather')}
-    queue=null
+   }else if(key==='l'){
+    tryParry()
    }else if(!defense){
     const idx=nextStrike(h,key,queue.rotary)
     const m=moves[idx]
-    if(spend(m[2],m[0]*.84)){
+    if(spend(m[2],m[0]*.84/agility)){
      const prior=heroRig(h)
      h.entryHand=prior.arms[1].end
      h.entryFeet=prior.legs.map(l=>({x:prior.x+l.c.x,y:prior.y+l.c.y,angle:l.angle}))
      h.carry=a==='attack'&&links[h.link]?.[key]===idx
      h.face=facing;h.style=idx;h.combo=idx===3?1:idx===4?2:0;h.last=key
-     h.link=idx;h.chain=m[0]+(idx===9?.232:isLight(idx)?.332:.449)
+     h.link=idx;h.chain=m[0]/agility+(idx===9?.232:isLight(idx)?.332:.449)
      h.anchor=h.x;h.step=clamp((d.x-h.x)*h.face-239,0,m[3])
      // Only the second hammer can follow the actual knockdown from Gale.
      // Lock the landing spot once, so retreat or a whiff cannot pull him.
@@ -163,7 +182,7 @@ function player(dt){
       h.chase=h.step>66
      }
      h.entry=h.pose.slice();h.drag=0
-     state(h,'attack',m[0]);stats.moves[idx]++;sound('leather');h.settled=false;h.swung=false;h.cried=false;swatches=[]
+     state(h,'attack',m[0]);h.clock=h.prevT=0;stats.moves[idx]++;sound('leather');h.settled=false;h.swung=false;h.cried=false;swatches=[]
     }
     queue=null
    }
@@ -173,21 +192,21 @@ function player(dt){
  }
  if(a==='idle'){
   const rate=mx?(h.runSpeed*mx<0?29:12.5):31
-  h.runSpeed=decay(h.runSpeed,mx*(mx*h.face<0?(held.shift?reverse.slowSpeed:reverse.speed):held.shift?steady.speed:sprint.speed)*(my?.89:1),dt*rate)
-  h.depthSpeed=decay(h.depthSpeed,my*(held.shift?94:182),dt*(my?18:31))
+  h.runSpeed=decay(h.runSpeed,mx*agility*(mx*h.face<0?(held.shift?reverse.slowSpeed:reverse.speed):held.shift?steady.speed:sprint.speed)*(my?.89:1),pace*rate)
+  h.depthSpeed=decay(h.depthSpeed,my*agility*(held.shift?94:182),pace*(my?18:31))
   h.x+=h.runSpeed*dt;h.y+=h.depthSpeed*dt
  }else if(a==='dodge'){
-  const prev=clamp(q-dt/h.dur)
+  const prev=clamp(q-pace/h.dur)
   const flight=t=>h.evasion==='skid'?ease(0,.83,t)*.77+.23*ease(.13,1,t):
       h.evasion==='roll'?ease(.014,.894,t):ease(0,.788,t)*.83+ease(.14,.99,t)*.17
-  h.x+=h.evadeDir*439*(flight(q)-flight(prev));h.y+=h.rollY*dt*201
+  h.x+=h.evadeDir*439*(flight(q)-flight(prev));h.y+=h.rollY*pace*201
   const rolling=h.evasion==='roll'
   const plant=rolling?.673:h.evasion==='skid'?.562:.741
   if(prev<plant&&q>=plant){dust(h.x+h.evadeDir*47,h.y,rolling?14:8,-h.evadeDir);sound(rolling?'tread':'step')}
   if(!rolling&&q>.15&&q<.84&&Math.floor(prev*21)!==Math.floor(q*21))
    dust(h.x+h.evadeDir*(h.evasion==='skid'?44:-40),h.y,2,-h.evadeDir)
  }else if(a==='attack'){
-  const m=moves[h.style],heavy=!isLight(h.style),k=m[1],prev=q-dt/h.dur
+  const m=moves[h.style],heavy=!isLight(h.style),k=m[1],prev=h.prevT/h.dur
   // Small stance adjustment while gathering. The strike itself
   // travels through the joint chain with both feet locked.
   const travel=t=>h.chase?ease(0,.423,t):ease(.092,.347,t)
@@ -195,7 +214,7 @@ function player(dt){
   if(h.chase)for(const plant of [.15,.28,.423])if(prev<plant&&q>=plant){
    sound('step');dust(h.x,h.y,6,-h.face)
   }
-  h.y+=my*dt*42*(1-ease(0,.25,q)+ease(.83,1,q))
+  h.y+=my*pace*42*(1-ease(0,.25,q)+ease(.83,1,q))
   if(!h.chase&&prev<.291&&q>=.291){dust(h.x+h.face*52,h.y,heavy?4:2,-h.face);sound('step')}
   if(prev<.944&&q>=.944){dust(h.x-h.face*53,h.y,heavy?6:3,h.face);sound('step')}
   if(!h.cried&&(k-q)*m[0]<(heavy?.359:.167)){h.cried=true;sound(heavy?'heave':'exert')}
@@ -238,7 +257,7 @@ function parryPosture(n){
  hero.energy=100;hero.rest=0;strain=0;d.launched=false;state(d,'stun',clips.deev_posture_break_stunned.duration);d.seq=[];d.miss=0;d.blocks=0;d.air=0;stats.breaks++
  sound('break');slow=.22;impact(10,.104)
  burst(d.x+d.face*90,d.y-174,26,'#ffcb51',-d.face);ornament(d.x,d.y-191,178);punch=.132
- 
+
  return true
 }
 function expose(a,duration){
@@ -250,15 +269,17 @@ function damageDiv(m,heavy,tip){
  let broken=a==='stun',open=broken||a==='open'||a==='rise'||a==='recover'&&!d.seq.length
  let brace=a==='wind'&&d.kind==='guard',interrupt=a==='wind'&&d.kind==='howl'
  let guarded=!open&&!interrupt&&a!=='strike'&&(d.face*h.face<0||brace)
- // Quantize one light unit before multiplying. Even chip damage has
- // the authored damage ratio. A crushed guard creates an opening, never posture.
+ if(brace){
+  burst(tip.x,tip.y,24,'#ef946b',-h.face);ornament(tip.x,tip.y,105)
+  sound('block');harm(m[4],-h.face,'reflect')
+  return
+ }
  let unit=lightPower
  if(broken)unit*=5
  else if(guarded){
   unit=4;d.blocks++
-  if(brace&&heavy&&contact(d)>.19){guarded=false;expose('open',1.277)}
  }else if(interrupt){
-  expose('open',1.604);d.resonating=false;d.resurgence=false;stats.interrupts++
+  expose('open',1.604);stats.interrupts++
  }else if(!open)unit=11
  else if(a==='recover'&&d.evaded)unit=16
  const n=m[4]*unit/lightPower
@@ -317,11 +338,33 @@ function resolvePhase(){
   change('finish');state(d,'dead',clips.deev_defeat_fall.duration);state(h,'idle');h.face=sign(d.x-h.x);d.face=-h.face
   hitstop=.16;slow=0;h.x0=h.x;d.x0=d.x;sound('bell');sound('victory');return
  }
- d.resonating=d.resurgence=false;d.phase++;change('transition');state(d,'roar',2.12);state(h,'idle')
+ d.phase++;change('transition');state(d,'roar',2.12);state(h,'idle')
  h.energy=100;h.hp=min(100,h.hp+13);h.cd=h.parryCD=0;h.face=sign(d.x-h.x);d.face=-h.face
  d.seq=[];d.count=0;d.cool=.38;gust=.83;sound('bell')
 }
+function lossTip(kind){
+ const specific={
+  reflect:['Crossed wrists turn your own blow against you. Hold the mace.','Wait for the crossed arms to open, then dodge the crush.'],
+  guard:['Dodge the thrust as the Div uncrosses his wrists.','Wait out the crossed guard. Your strike will rebound.'],
+  grab:['Parry the reaching hand, then brace for a short jab.','A grab can be parried. Watch the glint on his cuff.'],
+  jab:['After a grab, expect a short jab. Save your next parry.','Watch for the cuff to flash before the jab lands.'],
+  howl:['Strike as the Div draws breath to stop his healing roar.','Stay close enough to interrupt the healing roar with a light blow.'],
+  delay:['Wait through the feint. Parry when the cuff glints.','Listen for the sharp breath just before the delayed strike.'],
+  sweep:['Parry as the sweeping arm comes forward.','The flash on his cuff marks the end of the wind-up.']
+ }
+ const choices=specific[kind]||(['quake','wave'].includes(kind)?
+  ['Dodge through the wave as it reaches your feet.','Watch the raised foot. Evade the stomp instead of parrying.']:
+  ['Dodge as the fists descend. A crimson limb cannot be parried.','Move clear of the landing, then punish the recovery.'])
+ if(hero.state==='attack'&&!isLight(hero.style))choices.push('Heavy blows commit you. Save them for a long opening.')
+ if(hero.energy<27)choices.push('Keep 27 stamina in reserve for a dodge.')
+ if(!specific[kind]&&!stats.parries)choices.push('Parry with L to refill stamina and break the Div’s posture.')
+ if(!specific[kind]&&stats.breaks&&!stats.healed)choices.push('Strike while the Div is staggered to recover health.')
+ const pool=choices.filter(t=>t!==previousTip)
+ previousTip=pool[Math.floor(Math.random()*pool.length)]
+ return previousTip
+}
 function harm(n,dir,kind){
+ if(n>=hero.hp)tip=lossTip(kind)
  const h=hero,d=div
  h.hp=max(0,h.hp-n);stats.damage+=n;h.lit=.16;h.inv=.515
  h.vx=dir*(n>=17?797:509);h.face=sign(d.x-h.x)||h.face
@@ -330,8 +373,7 @@ function harm(n,dir,kind){
  if(h.hp&&['smash','quake','leap','grab'].includes(kind))topple(h,dir,kind==='grab'?clips.rostam_grab_suspended.duration:0)
  impact(n>=17?11:6,.068,'#df5730');blood=.46;burst(h.x,h.y-138,13,'#df8239',dir);sound('hurt')
  if(kind!=='howl'&&kind!=='wave')bleed(h.x,h.y-(kind==='quake'?79:139),h.y,dir,n>=17?.86:.57,1)
- tip=kind==='howl'?'Strike lightly as the Div draws breath.':kind==='guard'?'Break crossed wrists with a heavy strike.':kind==='wave'||kind==='quake'?'Watch the lifted foot. Roll at the stamp or through the wave.':kind==='grab'?'Parry the grab when his cuff catches the light.':unblock(d)?'Dodge as both fists descend.':'Parry as the striking arm starts forward.'
- if(h.hp===0){state(h,'dead',clips.rostam_defeat_collapse.duration);change('death');state(d,'roar',2.55);waves=[];slow=.39;sound('pain')}
+ if(h.hp===0){state(h,'dead',clips.rostam_defeat_collapse.duration);change('death');state(d,'roar',2.55);waves=[];slow=.39}
 }
 function hitPlayer(){
  const d=div,h=hero,m=moveset[d.kind],k=d.kind
@@ -343,9 +385,7 @@ function hitPlayer(){
   if(k==='quake')waves.push({x,y,r:0,hit:gap>=-67&&gap<m[4]&&abs(d.y-h.y)<=m[5]})
  }else if(k==='howl'){
   d.posture=max(0,d.posture-24);d.rest=0
-  if(!d.resonating){d.resurgence=true;d.resonating=true}else d.resonating=false
   d.hp=min(d.max*(4-d.phase)/3,d.hp+222);d.trail=max(d.trail,d.hp)
-  if(d.phase>1&&!d.seq.length)d.seq=['grab']
   ring(d.x,d.y-182,535,'#ffe2a1',.44,.57);sound('roar')
  }else if(k==='grab'){sound('snarl')}
  else{sound('claw');clawMark(d.x,d.y-145,d.face)}
@@ -376,12 +416,12 @@ function hitPlayer(){
   d.bind=clips.deev_parried_wrist_bind.duration;d.clash=d.pose.slice();d.force=.74;h.vx=-h.face*139;d.vx=-d.face*91
   if(perfect)punch=.096
   if(!parryPosture(perfect?42:35)){
-   if(!d.seq.length||k!=='jab'||perfect)expose('open',perfect?1.56:1.343)
+   if(!d.seq.length||(k!=='grab'&&(k!=='jab'||perfect)))expose('open',perfect?1.56:1.343)
    else d.recoil=1
   }
   return
  }
- if(k==='grab'){d.gripped=true;sound('pain')}
+ if(k==='grab')d.gripped=true
  harm(m[6],d.face,k)
  if(k==='grab'&&h.hp>0){h.tether=clips.rostam_grab_suspended.duration;h.vx=0;h.captureX=h.x;h.captureY=h.y}
 }
@@ -397,7 +437,7 @@ function waveStep(dt){
  }
  waves=waves.filter(w=>w.r<1240)
 }
-function unblock(d){return moveset[d.kind]?.[7]==='dodge'}
+function unblock(d){return moveset[d.kind]?.[7]!=='parry'}
 function contact(d){
  const m=moveset[d.kind],t=m[1]*m[2]
  return d.state==='wind'?d.dur-d.t+t:t-d.t
@@ -407,36 +447,31 @@ function begin(kind,chain=false){
  const d=div,h=hero,m=moveset[kind]
  d.kind=kind;d.intake=false;d.face=sign(h.x-d.x)||d.face
  const fast=kind==='howl'||kind==='guard'?1:(1-(d.phase-1)*.061)*(chain?.886:1)
- const dur=m[0]*fast*(kind==='howl'?1:rand(.95,1.09))
+ const dur=m[0]*fast
  state(d,'wind',dur);d.bind=0;d.evaded=false;d.gripped=false
  d.startX=d.x;d.startY=d.y;d.goal=clamp(h.x-d.face*244,155,1445);d.goalY=h.y
  if(kind==='quake')sound('stompRoar')
- else if(unblock(d))sound('growl')
+ else if(unblock(d)&&kind!=='howl')sound('growl')
  else if(kind==='delay'||kind==='sweep')sound('drag')
  else if(kind==='jab'||kind==='grab')sound('huff')
  if(kind==='guard')sound('block')
  if(kind==='howl')sound('inhale')
 }
+// A leap closes distance without consuming the next combination. After a
+// dangerous attack the Div must walk in, and lead with a deflectable blow.
 const patterns=[
- [['sweep'],['guard'],['jab'],['smash'],['howl'],['delay'],['quake'],['jab','sweep']],
- [['jab','sweep'],['howl'],['grab'],['guard'],['delay','jab'],['quake'],['sweep','smash'],['howl','jab']],
- [['jab','delay','smash'],['quake','sweep'],['howl','jab'],['grab','sweep'],['jab','jab','delay'],['guard','smash'],['howl','grab'],['delay','quake']]
+ [['sweep'],['jab'],['grab','jab'],['delay'],['smash'],['jab','sweep']],
+ [['jab'],['quake'],['sweep'],['guard'],['grab','jab'],['delay','jab'],['sweep','smash']],
+ [['jab'],['howl'],['grab','jab','delay'],['guard'],['jab','sweep','quake'],['grab','jab'],['sweep','delay','smash']]
 ]
 function choose(d,gap){
- if(d.resurgence){d.resurgence=false;return gap>368?['leap','howl']:['howl',d.phase===1?'jab':'sweep']}
- if(d.miss>=2){d.miss=0;return gap>382?['leap','grab']:['howl','grab']}
- if(gap>478||gap>396&&d.phase>1)return d.phase===1?['leap']:['leap','jab']
+ const dangerous=d.kind&&unblock(d)
+ if(!dangerous&&gap>(d.phase===1?478:396))return ['leap']
  if(gap>322||abs(hero.y-d.y)>46)return null
- if(d.blocks>=3){d.blocks=0;return ['guard','jab']}
- const list=patterns[d.phase-1]
- if(d.count%list.length===0){
-  d.deck=list.slice()
-  for(let i=list.length-1;i>1;i--){
-   let j=1+Math.floor(Math.random()*i)
-   ;[d.deck[i],d.deck[j]]=[d.deck[j],d.deck[i]]
-  }
- }
- return d.deck[d.count++%list.length].slice()
+ const list=patterns[d.phase-1],next=list[d.count%list.length]
+ if(dangerous&&moveset[next[0]][7]!=='parry')return ['jab']
+ d.count++
+ return next.slice()
 }
 // Read the same wind-up clock as the strike resolver. The delayed
 // feint stays silent until the final commitment, even in chained blows.
@@ -449,6 +484,7 @@ function groundContact(d){
  const reach=d.kind==='quake'?418:-(slam[0]+(slam[4]+slam[6])*.5)
  return {x:d.x+d.face*reach*scale(d),y:d.y}
 }
+const recoveryTime=k=>moveset[k][7]==='parry'?moveset[k][3]:max(.86,moveset[k][3])
 function boss(dt){
  const d=div,h=hero,q=ratio(d),gap=abs(h.x-d.x),a=d.state
  if(d.pending){
@@ -489,7 +525,7 @@ function boss(dt){
   }else if(d.kind!=='howl'&&!d.hit)d.x+=d.face*dt*(d.kind==='grab'?421:d.kind==='quake'?92:239)
   if(!d.hit&&q>=moveset[d.kind][2]){d.hit=true;hitPlayer()}
   if(q>=1&&d.state==='strike'){
-   d.air=0;state(d,'recover',d.gripped?clips.deev_grab_release.duration:d.seq.length?.182:moveset[d.kind][3]*(d.evaded?.82:1))
+   d.air=0;state(d,'recover',d.gripped?clips.deev_grab_release.duration:d.seq.length&&!unblock(d)?.182:recoveryTime(d.kind))
   }
  }else if(q>=1){
   if(a==='stun'){
@@ -501,9 +537,20 @@ function boss(dt){
    if(d.fall){state(d,'rise',1);return}
   }
   if(h.state==='fallen'&&h.dur-h.t>.235)return
-  if(d.seq.length){let k=d.seq.shift();if(gap>465||k==='howl'&&gap>361)k='leap';begin(k,true)}
+  if(d.seq.length)begin(d.seq.shift(),true)
   else{state(d,'idle');d.cool=[.325,.219,.116][d.phase-1]}
  }
+}
+// Retain one authored sample per tick around the painted impact so
+// the free wrist never skips across the shaft on the first rebound.
+function advanceStrike(h,dt){
+ h.prevT=h.t;h.clock+=dt
+ const ink=strokes[h.style].inkTick,frame=Math.round(ink/agility)
+ const t=h.clock*120,end=h.dur*120
+ const time=t<frame-4?t*(ink-4)/(frame-4):
+  t<=frame+4?ink+(t-frame):
+  lerp(ink+4,end,(t-frame-4)/(end/agility-frame-4))
+ h.t=time/120
 }
 function tick(dt){
  if(paused)return
@@ -511,9 +558,17 @@ function tick(dt){
  if(hitstop>0){hitstop-=dt;return}
  slow-=dt;if(slow>0)dt*=.44
  mt+=dt;tm+=dt
+ // Follow the furthest health threshold reached, smoothing even a fivefold hit.
+ const progress=clamp((1-div.hp/div.max)*1.5)
+ const target=div.hp?max(tension,smooth(progress)):0
+ tension=decay(tension,target,dt*1.45)
+ crimson=clamp(crimson+dt*(div.hp&&div.phase>=2?1/2:-1/2.5))
+ night=clamp(night+dt*(div.hp&&div.phase===3?1/2.1:-1/2.5))
  let d=div,h=hero
  for(let p of [d,h]){
-  p.t+=dt;p.lit-=dt;p.trail=max(p.hp,p.trail-dt*p.max*.26)
+  if(p===h&&p.state==='attack')advanceStrike(h,dt)
+  else p.t+=p===h&&p.state==='dodge'?dt*agility:dt
+  p.lit-=dt;p.trail=max(p.hp,p.trail-dt*p.max*.26)
   p.x+=p.vx*dt;p.vx*=exp(-dt*9.7)
  }
  h.bloom=max(0,h.bloom-dt)
@@ -550,7 +605,7 @@ function tick(dt){
   if(mt-dt<2.02&&mt>=2.02){shake=13;dust(d.x,d.y,47,h.face);sound('smash')}
   if(mt>3.69){change('won');sound('bell')}
  }else if(mode==='victoryFall'&&mt>1.36){change('won');sound('bell')}
- else if(mode==='death'&&mt>2.4){change('lost');sound('low')}
+ else if(mode==='death'&&mt>2.4){change('lost');lostAt=performance.now();sound('low')}
  if(mode!=='fight')for(let p of [h,d])p.walk*=exp(-dt*13)
  if(h.tether>0){
   h.tether-=dt
@@ -578,14 +633,14 @@ function tick(dt){
  h.pose=h.pose.map((v,i)=>{
   let delta=hp[i]-v
   if(i===8||i===9||i===13)delta=atan2(sin(delta),cos(delta))
-  const goal=v+delta*(1-exp(-dt*(h.state==='attack'||mode==='finish'?64:32)))
+  const goal=v+delta*(1-exp(-dt*(h.state==='attack'?64*(h.t-h.prevT)/dt:mode==='finish'?64:h.state==='dodge'?32*agility:32)))
   return i===8||i===9||i===13?atan2(sin(goal),cos(goal)):goal
  })
  if(h.state==='attack'){
   // At fractional slow-motion steps cross the drawing boundary only once.
   // Use the same grip and head for the hitbox, paint and particle origin.
   const offset=h.t*120+1e-6-strokes[h.style].inkTick
-  h.ink=offset>=0&&offset<dt*120
+  h.ink=offset>=0&&offset<(h.t-h.prevT)*120
   if(h.ink)h.pose=contactPoses[h.style].slice()
   h.pose[10]=+!isLight(h.style)
  }

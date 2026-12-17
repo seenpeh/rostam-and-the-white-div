@@ -27,7 +27,6 @@ function decide(z,plan,rand,step,skill=.925){
    if(wait<step.react)key='l'
   }else if(!step.fail&&!step.used){
    if(!['heavy dodge','no light'].includes(plan)&&d.kind==='howl'&&d.state==='wind'&&d.t>=.135&&wait>.224&&gap<359)key='j'
-   else if(!['light dodge','no heavy'].includes(plan)&&d.kind==='guard'&&d.state==='wind'&&d.t>=.155&&wait>.705&&gap<368)key='k'
    else if(wait<step.react+.02){
     if(plan!=='light dodge'&&plan!=='heavy dodge'&&['jab','sweep','delay','grab'].includes(d.kind))key='l'
     else if(plan!=='no dodge'){key=' ';x=dir}

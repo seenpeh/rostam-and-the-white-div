@@ -42,11 +42,14 @@ for(const k of Object.keys(moveset)){
 }
 for(let keys of ['jjjjj','kkk','jjk','jkk','jk','jjkk']){
  beginFight();let poses=[]
- for(let k of keys){action(k);advance(.025);poses.push(hero.style);advance(moves[hero.style][0]+.122)}
+ for(let k of keys){action(k);advance(.025);poses.push(hero.style);advance(moves[hero.style][0]/agility+.122)}
  assert(poses.join(',')===({jjjjj:'0,1,2,7,0',kkk:'3,4,5',jjk:'0,1,9',jkk:'0,8,3',jk:'0,8',jjkk:'0,1,9,10'})[keys],'combo '+keys+' '+poses)
 }
 beginFight();begin('howl');advance(.17);action('j');advance(.36);assert(stats.interrupts===1&&div.state==='open','howl interruption')
-beginFight();begin('guard');advance(.25);action('k');advance(.66);assert(div.state==='wind'&&stats.hits===0,'overhead still loaded');advance(.215);assert(div.state==='open'&&div.posture===0,'guard')
+for(let i=0;i<moves.length;i++){
+ beginFight();begin('guard');advance(.24);previewStrike(i);advance(.81)
+ assert(hero.hp===100-moves[i][4]&&div.hp===div.max&&div.posture===0&&stats.hits===0,'reflect '+i)
+}
 beginFight();begin('jab');div.posture=87;advance(contact(div)-.04);action('l');advance(.22);assert(div.state==='stun'&&stats.breaks===1,'posture break')
 advance(3.72);assert(div.posture===0,'posture recovery')
 beginFight();hero.energy=0;action('k');advance(.06);assert(hero.state==='idle','stamina')
@@ -105,8 +108,8 @@ for(let style=0;style<moves.length;style++){
  const heavy=!isLight(style)
  assert(dur*(active-.042)>(heavy?.61:.27),'wind-up '+style)
  beginFight(312);previewStrike(style)
- advance(dur*.365);const plant=hero.x
- advance(dur*(active-.365))
+ advance(dur*.365/agility);const plant=hero.x
+ advance(dur*(active-.365)/agility)
  assert(abs(hero.x-plant)<2,'stance during delivery '+style)
  const load=sampleStroke(attacks[style],.36)
  const strike=sampleStroke(attacks[style],active)
@@ -124,7 +127,7 @@ assert([.2,.31,.41,.55,.63,.71,.82].every(q=>sample(5,q)[10]>.99),'two-handed tu
 assert(sample(5,.25)[9]<-1.6&&sample(5,.49)[9]>1,'shoulder rotation')
 for(const [first,next,expected] of [['j','k',8],['k','k',4],['j','j',1]]){
  beginFight(620);action(first);advance(.025)
- const h=hero;advance(h.dur*.729);action(next)
+ const h=hero;advance(h.dur*.729/agility);action(next)
  let old=h.style,previous=tipAt(h)
  for(let step=0;step<26&&h.style===old;step++){previous=tipAt(h);advance(1/120)}
  const after=tipAt(h)
@@ -135,7 +138,7 @@ previewStrike(4)
 for(let i=0;i<120&&!hero.hit;i++)advance(1/120)
 const rise=tipAt(hero)
 assert(hero.hit&&hero.y-rise.y>130&&hero.y-rise.y<248,'rising contact at torso')
-advance(.31);assert(tipAt(hero).y<rise.y-90,'rising follow-through')
+advance(.31/agility);assert(tipAt(hero).y<rise.y-90,'rising follow-through')
 // Each attack, chained and standalone, at slow and accelerated phase tempos.
 for(let phase=1;phase<=3;phase++)for(let chained of [false,true])for(let k of Object.keys(moveset)){
  beginFight(272);div.phase=phase;audible.length=0;begin(k,chained)
@@ -170,7 +173,7 @@ assert(hero.evasion==='roll','momentum selects roll')
 beginFight();begin('quake');held.d=true;action(' ');advance(.02)
 assert(hero.evasion==='roll','stomp selects roll')
 for(const shift of [false,true]){
- beginFight(747);hero.x=172;held.d=true;held.shift=shift;let fixed=0,steps=0
+ beginFight(747);hero.x=110;div.x=1444;held.d=true;held.shift=shift;let fixed=0,steps=0
  for(let i=0;i<234;i++){
   const old=hero.feet?.map(f=>({...f}));advance(1/120)
   if(old&&hero.started){
@@ -197,7 +200,7 @@ for(let face of [-1,1])for(let i=0;i<moves.length;i++){
   advance(1/120)
   if(hero.state==='attack'){frames++;locked&&=hero.pose[10]===+heavy}
  }while(hero.state==='attack'&&frames<200)
- assert(locked&&frames===(heavy?156:78),'exact time and grip '+i+' '+frames)
+ assert(locked&&frames===(heavy?120:60),'exact time and grip '+i+' '+frames)
  for(const [stance,unit] of [['idle',4],['open',22],['stun',110]]){
   set();state(div,stance,3.18);div.posture=stance==='stun'?100:31;div.rest=4
   for(let n=0;n<165&&!stats.hits;n++)advance(1/120)
@@ -228,7 +231,7 @@ for(let f of [-1,1]){
 for(const kind of Object.keys(moveset)){
  beginFight();begin(kind)
  const red=!['grab','jab','sweep','delay'].includes(kind)
- assert(auraStrength(div)===0,'no early aura '+kind)
+ assert((auraStrength(div)>0)===(kind==='guard'),'crossed arms cue '+kind)
  advance(contact(div)-.155);assert(auraStrength(div)===+red,'red limb cue '+kind)
  advance(.237);assert(auraStrength(div)===0,'cue clears '+kind)
 }
@@ -241,8 +244,8 @@ assert(hero.energy===100&&div.state==='stun','restoration at break')
 advance(3.55);assert(div.posture===0&&div.state==='idle','meter reset')
 expose('open',1);action('j');advance(.5);assert(div.max-div.hp===22,'normal damage after stun')
 for(let lethal of [false,true]){
- beginFight();div.phase=lethal?3:1;div.hp=lethal?300:2020;parryPosture(100);action('k')
- advance(1.1);assert(div.fall&&mode==='fight'&&div.hp===(lethal?0:1690),'threshold impact')
+ beginFight();div.phase=lethal?3:1;div.hp=lethal?300:div.max*2/3+60;parryPosture(100);action('k')
+ advance(1.1);assert(div.fall&&mode==='fight'&&div.hp===(lethal?0:div.max*2/3-270),'threshold impact')
  advance(1);assert(div.fall.landed,'land before next scene')
  advance(2.12);assert(mode===(lethal?'won':'transition'),'resolution '+mode)
 }
@@ -261,7 +264,7 @@ for(const face of [-1,1])for(const distance of [240,312,659]){
    assert(hero.style===6&&hero.pose[10]===1,'two-handed rotational swing')
   }
  }while(hero.state==='attack'&&frames<180)
- assert((distance<400?frames>156&&frames<180:frames===156)&&moves[6][0]===1.3&&moves[6][4]===66&&hero.combo===0,'rotational duration and recovery')
+ assert((distance<400?frames>120&&frames<144:frames===120)&&moves[6][0]===1.3&&moves[6][4]===66&&hero.combo===0,'rotational duration and recovery')
  assert(div.max-div.hp===(distance>400?0:66),'rotation hitbox '+distance)
 }
 beginFight(669);action('j');advance(.49);held.shift=true;action('k');held.shift=false;advance(.19)
@@ -291,7 +294,7 @@ for(let i=0;i<moves.length;i++)for(let side of [-1,1]){
  hero.face=hero.look=side;div.face=-side
  equip(i)
  let prev=null,zLo=0,zHi=0,maxJump=0
- for(let n=0;n<Math.round(moves[i][0]*120);n++){
+ for(let n=0;n<Math.round(moves[i][0]*120/agility);n++){
   advance(1/120)
   const r=heroRig(hero),m=r.mace
   checkRig(r)
@@ -424,10 +427,51 @@ beginFight(606);action('j');advance(.422);action('l');advance(.85)
 action('k');advance(.025);assert(hero.style===3,'defense clears route')
 beginFight(606);hero.energy=31;action('j');advance(.442);action('k');advance(.244)
 assert(hero.state==='idle'&&!stats.moves[8]&&hero.energy>0,'cannot overspend on finisher')
-for(let [slot,release] of [[8,.85],[9,.897],[10,.944]]){
- beginFight(633);previewStrike(slot);advance((release-.06)*1.3);action('l');advance(.05)
+for(const slot of [3,4,5,6,8,9,10]){
+ beginFight(633);previewStrike(slot);advance(.93);action('l');advance(.05)
  assert(hero.state==='attack','committed recovery '+slot)
- advance(.059);assert(hero.state==='parry','defensive cancel '+slot)
+ advance(.059);assert(hero.state==='parry','buffer after commitment '+slot)
+}
+// Instant cancellation includes a buffered command and frozen contact.
+for(const key of ['j',' ','d']){
+ beginFight(618)
+ if(key==='d')held.d=true;else action(key)
+ advance(.08);action('k');hitstop=.05;action('l')
+ assert(hero.state==='parry'&&hero.t===0&&!queue&&!hero.inv,'instant L over '+key)
+}
+beginFight();begin('sweep');advance(contact(div)-.12);action('j');advance(.07);action('l');advance(.09)
+assert(stats.parries===1&&hero.energy===100&&!stats.hits,'intercept during light')
+for(let phase=1;phase<=3;phase++){
+ beginFight();div.phase=phase
+ const seen=new Set(),order=[]
+ for(let i=0;i<patterns[phase-1].length*2;i++){
+  const list=choose(div,260)
+  for(const k of list){
+   if(div.kind==='grab')assert(k==='jab','grab then jab')
+   if(div.kind&&unblock(div))assert(moveset[k][7]==='parry','spaced unblockables')
+   begin(k);order.push(k);seen.add(k)
+   if(unblock(div))assert(recoveryTime(k)>=.86,'danger recovery')
+  }
+ }
+ assert(order.slice(0,order.length/2).join()===order.slice(order.length/2).join(),'repeating sequence')
+ assert(seen.has('guard')===(phase>=2)&&seen.has('quake')===(phase>=2)&&seen.has('howl')===(phase===3),'phase '+phase+' unlocks')
+ begin('leap');assert(!choose(div,550),'walk after leap')
+}
+beginFight();div.seq=['jab'];begin('grab');advance(contact(div)-.05);action('l');advance(1)
+assert(stats.parries===1&&div.kind==='jab','deflected grab continues')
+beginFight();div.phase=2;advance(2.25);assert(crimson===1&&night===0,'crimson')
+div.phase=3;advance(2.25);assert(night===1,'blackout')
+div.hp=0;resolvePhase();advance(3.2);assert(!night&&!crimson,'return of daylight')
+let priorTip=''
+for(let i=0;i<36;i++){
+ beginFight();harm(100,-1,'reflect')
+ assert(mode==='death'&&tip&&tip!==priorTip,'fresh defeat advice');priorTip=tip
+ for(const k of ['r','enter',' '])action(k)
+ assert(mode==='death','cannot skip death')
+ advance(3.5);assert(mode==='lost','loss')
+ for(const k of ['r','enter',' '])action(k)
+ assert(mode==='lost','restart locked')
+ lostAt-=10001;action('r');assert(mode==='intro','retry')
 }
 console.log(samples+' skeleton frames verified')
 console.log(checks+' assertions passed')

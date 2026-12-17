@@ -72,12 +72,12 @@ function capture(v){
  const run=n=>{for(let i=0;i<Math.round(n*rate);i++){hitstop=slow=0;tick(1/rate)}}
 
  if(v.slot!=null){
-  previewStrike(v.slot)
+  sec/=agility;previewStrike(v.slot)
  }else if(v.kind){
   h.x=605;d.x=916;h.inv=20;begin(v.kind);d.dur=v.wind
-  sec=v.wind+v.delivery+v.recovery
+  sec=v.wind+v.delivery+recoveryTime(v.kind)
  }else if(v.evasion){
-  held.d=v.evasion!=='skid';held.w=v.evasion==='roll';action(' ')
+  sec/=agility;held.d=v.evasion!=='skid';held.w=v.evasion==='roll';action(' ')
  }else if(v.reaction!=null){
   expose('open',2)
   d.pose=divTarget(d,0);d.stagger=sec;d.reaction=v.reaction
@@ -216,7 +216,7 @@ el('accent').onclick=()=>{
   const a=accentOf(f.p)
   if(!a)return []
   const e=a.tick!=null?f.p.t*120-a.tick:(ratio(f.p)-a.fraction)*f.p.dur*120
-  return e>-.5&&e<=.5?[i]:[]
+  return a.tick!=null?(f.p.prevT*120<a.tick&&e>=0?[i]:[]):e>-.5&&e<=.5?[i]:[]
  })
  if(exposures.length){el('pass').value='live';seek(exposures.find(i=>i>idx)??exposures[0])}
 }

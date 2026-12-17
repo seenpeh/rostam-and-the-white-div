@@ -7,13 +7,16 @@ const fps=30,secs=18
  const page=await browser.newPage()
  page.on('pageerror',e=>console.error(e));page.on('console',e=>console.log(e.text()))
  let html=fs.readFileSync('Rostam.html','utf8').replace("new AudioContext({latencyHint:'interactive'})","new OfflineAudioContext(2,32000*"+secs+",32000)").replace("if(audio.state==='suspended')audio.resume()","")
- .replace("const now=audio.currentTime,phase","const now=window.epoch,phase")
+ .replace("const now=audio.currentTime,broken","const now=window.epoch,broken")
  .replace("let t=audio.currentTime,pan","let t=window.epoch,pan")
  .replace('requestAnimationFrame(frameLoop)\n\n})',`
  ${fs.readFileSync('showcase.js','utf8')}
  let tn=0,seen=0
  window.prime=async()=>{
  await samplesReady;startAudio();window.epoch=0;reset()
+ track=audio.createBufferSource()
+ track.buffer=await audio.decodeAudioData(await (await fetch(pulseURL)).arrayBuffer())
+ routeMusic(track);track.start(0)
  }
  window.frame=(j)=>{
  for(let i=0;i<4;i++){

@@ -113,29 +113,56 @@ function floorPass(pan){
  scarLayer();earthMarks()
  end()
 }
+// Leave the central 45% clear and shade the scenery before combat sprites.
+let vignette
 function renderWorld(){
  const title=mode==='title',z=zoom,w=800*(z-1),pan=clamp((800-cam)*z,-w,w)
- let sx=rand(-shake,shake),sy=rand(-shake,shake)
+ const amplitude=comfort.gentle?0:shake
+ let sx=rand(-amplitude,amplitude),sy=rand(-amplitude,amplitude)
  let pivot=mode==='intro'?643:mode==='finish'||mode==='won'?690:mode==='death'||mode==='lost'?633:537
  move(800+sx,pivot+sy,0,z,z);c.translate(-800,-pivot)
- let offset=sin(tm*.32)*2
- c.drawImage(scenery,-19+pan*.24+offset,-15,1638,872)
- c.drawImage(arch,-19+pan*.275+offset*.15,-15,1638,872)
- foliage(pan);floorPass(pan);box(-41,0,1720,856,grad(0,0,0,787,'#03152c24','#10274a41','#08193b36','#24132108'))
+ const blackout=smooth(night)
+ if(blackout<1){
+  const offset=sin(tm*.32)*2
+  c.drawImage(scenery,-19+pan*.24+offset,-15,1638,872)
+  c.drawImage(arch,-19+pan*.275+offset*.15,-15,1638,872)
+  foliage(pan)
+ }
+ // Only the distant painting disappears. The floor has its own feathered horizon.
+ if(blackout){c.globalAlpha=blackout;box(-60,-50,1720,960,'#000');c.globalAlpha=1}
+ floorPass(pan)
+ const shade=grad(0,0,0,787,'#03152c24','#10274a41','#08193b36','#24132108')
+ c.globalAlpha=1-blackout;box(-41,0,1720,595,shade)
+ c.globalAlpha=1;box(-41,595,1720,261,shade)
+ if(blackout<1){
  for(let i=0;i<26;i++){
   const p=(i*61+tm*(16+i%4*6))%780
   move((i*273+sin(tm*.43+i)*81+gust*43*sin(i)+tm*8)%1670,p,tm*(i%3+1)+i,.57+i%4*.14)
-  c.globalAlpha=.78;path('M0 0Q-8 -9 1 -12Q11 -13 0 0',i%2?'#e47a4a':'#fff1d9','#662e23',.54);end()
+  c.globalAlpha=.78*(1-blackout);path('M0 0Q-8 -9 1 -12Q11 -13 0 0',i%2?'#e47a4a':'#fff1d9','#662e23',.54);end()
  }
- let phase=div.phase
- if(phase>1)box(-40,0,1700,850,grad(0,0,0,750,phase===2?'#45187853':'#80183680','#88141b0a'))
+
  if(title){box(0,0,W,830,'#02132d2a');glow(800,292,618,524,'#00112aea');glow(800,294,521,378,'#001829df')}
  for(let [x,y,s,r] of motes){
   let X=(x+tm*s*8+sin(tm+r)*12+1600)%1600,Y=829-((y+tm*s*13)%828)
-  c.globalAlpha=.65+.33*sin(tm*2+r)
+  c.globalAlpha=(1-blackout)*(.65+.33*sin(tm*2+r))
   oval(X,Y,s,s,'#ffef97')
   if(s>1.9){line(X-5,Y,X+5,Y,'#ffe69b',.7);line(X,Y-5,X,Y+5,'#ffe69b',.7)}
  }c.globalAlpha=1
+ if(crimson){
+  c.globalAlpha=smooth(crimson)*(1-blackout)
+  box(-60,-50,1720,960,grad(0,0,0,830,'#72051774','#a80c233d','#75000e32'))
+ }
+ }
+ c.globalAlpha=1
+ if(tension>.001&&comfort.shadeEdges&&blackout<1){
+  c.save();c.setTransform(canvas.width/2,0,0,canvas.height/2,canvas.width/2,canvas.height/2)
+  if(!vignette){
+   vignette=c.createRadialGradient(0,0,.45,0,0,1.38)
+   vignette.addColorStop(0,'#0000');vignette.addColorStop(.6,'#0006');vignette.addColorStop(1,'#000')
+  }
+  c.globalAlpha=.38*tension*(1-blackout)
+  box(-1,-1,2,2,vignette);c.restore()
+ }
  move(pan,0)
  for(const p of [hero,div]){
   let w=(p===hero?484:434)*scale(p)*(1+.68*(p.fall?.down||0))
@@ -148,8 +175,8 @@ function renderWorld(){
  effects();end()
  c.drawImage(foreground,-19+pan,-15,1638,872)
  grasses(pan);end()
- box(0,0,W,H,paper)
- if(flash>0){c.globalAlpha=flash;box(0,0,W,H,flashCol);c.globalAlpha=1}
+ c.globalAlpha=1-blackout;box(0,0,W,H,paper);c.globalAlpha=1
+ if(flash>0){c.globalAlpha=flash*(comfort.gentle?.17:1);box(0,0,W,H,flashCol);c.globalAlpha=1}
  if(blood>0){let g=c.createRadialGradient(800,450,300,800,450,862);g.addColorStop(0,'#c1000000');g.addColorStop(1,'#bf0a00');c.globalAlpha=blood;box(0,0,W,H,g);c.globalAlpha=1}
 }
 

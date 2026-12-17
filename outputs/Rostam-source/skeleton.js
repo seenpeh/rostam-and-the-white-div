@@ -319,7 +319,9 @@ function solveDeev(d){
   const socket=roll3(xyz((i?-59:123)-reach,-279+crash*66-36*ease(300,641,-v),s*(102+reach*.36)),lean)
   const crowd=1-ease(128,302,hypot(socket.x-goal.x,socket.y-goal.y))
   goal.z+=s*151*crowd
-  return jointChain(socket,goal,244,320,xyz(.63-.19*lean,1,s*(.74+.47*jump)),d.bends?.[i])
+  // The back elbow rises over the near forearm to form an X before the thrust.
+  const cross=i&&d.kind==='guard'?(is('wind')?ease(0,.2,ratio(d)):is('strike')?1-ease(0,.6,ratio(d)):0):0
+  return jointChain(socket,goal,244,320,xyz(.63-.19*lean-.9*cross,1-3.5*cross,s*(.74+.47*jump)),d.bends?.[i])
  })
  return {x,y,lean,neck,legs,arms,roll:f?.roll||0}
 }
@@ -388,7 +390,7 @@ function guideElbows(r,p,q){
   // tightly folded arm. Fade out before the return to a shared grip.
   if(i&&!r.grasp&&p.bends?.[i]?.joint){
    const last=p.bends[i].joint,d=length3(minus(result.mid,last))
-   const give=clamp(1-39/max(39,d))*(1-ease(.83,.97,q))
+   const give=clamp(1-50/max(50,d))*(1-ease(.83,.97,q))
    if(give>0){
     const point=minus(mix3(result.mid,last,give),arm.base)
     const mid=plus(arm.base,times(unit3(point),arm.l1))

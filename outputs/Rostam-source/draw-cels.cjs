@@ -14,15 +14,15 @@ const get=f=>fs.readFileSync(f,'utf8')
   const play=v.slot!=null
   if(play)previewStrike(v.slot)
   else{begin(v.kind);div.dur=v.wind}
-  const ticks=play?v.accent.tick+1:Math.round(v.wind*120*v.accent.fraction)
-  for(let n=0;n<ticks;n++)tick(1/120)
+  if(play){do tick(1/120);while(hero.state==='attack'&&hero.t*120<v.accent.tick)}
+  else for(let n=0;n<Math.round(v.wind*120*v.accent.fraction);n++)tick(1/120)
   if(!accentOf(play?hero:div))throw Error('Exposure '+v.id)
   return [v.id,accentFigure(v)]
  }
  window.printContact=i=>{
   reset();action('enter');tm=0;hero.x=553;div.x=1360;div.cool=30
   previewStrike(i)
-  for(let n=0;n<=strokes[i].inkTick;n++)tick(1/120)
+  do tick(1/120);while(hero.state==='attack'&&!hero.ink)
   if(!hero.ink||hero.style!==i)throw Error('Missing contact '+i)
   return [strokes[i].id,inkFigure(i)]
  }

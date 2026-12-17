@@ -1,10 +1,10 @@
-mixed 40/40 59 85 0 23 9 3 2 4 0 timeouts
-light dodge 0/40 98 0 2459 45 0 0 12 25 0 timeouts
-heavy only 0/40 20 0 2886 3 0 0 0 0 0 timeouts
-parry only 0/40 42 0 2940 0 7 2 0 0 0 timeouts
-light mash 0/40 20 0 2887 10 0 0 0 0 0 timeouts
-roll mash 0/40 23 0 2868 12 0 0 1 0 0 timeouts
-heavy dodge 0/40 70 0 2940 3 0 0 0 35 0 timeouts
-no heavy 37/40 113 72 137 65 18 5 6 10 0 timeouts
-no light 37/40 110 67 125 30 20 5 0 12 0 timeouts
-no dodge 4/40 60 2 1245 16 8 2 2 0 0 timeouts
+mixed 20/20 58 95 0 28 10 3 1 4 0 timeouts
+light dodge 0/20 84 0 3868 25 0 0 0 39 0 timeouts
+heavy only 0/20 18 0 4131 4 0 0 0 0 0 timeouts
+parry only 0/20 107 0 4200 0 28 9 0 0 0 timeouts
+light mash 0/20 18 0 4134 13 0 0 0 0 0 timeouts
+roll mash 0/20 20 0 4143 11 0 0 0 1 0 timeouts
+heavy dodge 0/20 82 0 3979 5 0 0 0 38 0 timeouts
+no heavy 20/20 93 97 0 68 18 6 1 5 0 timeouts
+no light 19/20 92 75 29 25 19 6 0 6 0 timeouts
+no dodge 11/20 72 27 648 24 13 4 1 0 0 timeouts

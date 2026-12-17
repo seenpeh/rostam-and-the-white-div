@@ -1,0 +1,69 @@
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+ <linearGradient id="lacquer" x2="0" y2="1"><stop stop-color="#e36336"/><stop offset=".52" stop-color="#ac3019"/><stop offset="1" stop-color="#61170f"/></linearGradient>
+ <path id="tablet" d="M-192 0Q-168-7-164-23Q-149-24-144-39H144Q149-24 164-23Q168-7 192 0Q168 7 164 23Q149 24 144 39H-144Q-149 24-164 23Q-168 7-192 0Z"/>
+ <symbol id="seal" viewBox="-197 -44 394 88">
+  <use href="#tablet" fill="url(#lacquer)" stroke="#ffe595" stroke-width="3"/>
+  <use href="#tablet" transform="scale(.95 .86)" stroke="#efb65f"/>
+  <path fill="#ffda86" stroke="none" d="M140-7l7 7-7 7-7-7zm-280 0 7 7-7 7-7-7z"/>
+  <path d="M119 0h6m-244 0h-6" stroke="#ffda86" stroke-width="3"/>
+ </symbol>
+ <symbol id="cup" viewBox="0 0 24 24"><path d="M6 3h12v5c0 11-12 11-12 0ZM6 5H2q0 8 6 7m10-7h4q0 8-6 7m-4 4v5m-5 0h10"/></symbol>
+ <symbol id="gear" viewBox="0 0 24 24"><path d="M10 2h4l.8 3 2.6 1.4 3-.4 2 3.5-2.1 2v2l2 2.2-2 3.2-3-.7-2.6 1.5-.7 2.3h-4l-.8-2.7-2.6-1.5-3 .6-2-3.3 2-2.1v-2l-2-2.1 2-3.3 3 .6 2.6-1.5Z"/><circle cx="12" cy="12" r="3.6"/></symbol>
+ <symbol id="star" viewBox="0 0 24 24"><path d="M12 2l3.2 6.5 7.2 1-5.2 5.1 1.2 7.1-6.4-3.4-6.4 3.4 1.2-7.1-5.2-5.1 7.2-1Z"/></symbol>
+</defs></svg>
+<nav id="home" aria-label="Main menu">
+ <button class="primary" data-cmd="start"><svg aria-hidden="true"><use href="#seal"/></svg>Start Game</button>
+ <div class="pair"><button class="inset" data-cmd="board"><svg><use href="#cup"/></svg>Leaderboard</button><button class="inset" data-cmd="settings"><svg><use href="#gear"/></svg>Settings</button></div>
+ <a class="support" href="https://github.com/seenpeh/rostam-and-the-white-div" target="_blank" rel="noopener"><svg><use href="#star"/></svg>Star on GitHub</a>
+</nav>
+<nav id="results" aria-label="Battle results" hidden>
+ <button class="primary" id="retry" data-cmd="start"><svg aria-hidden="true"><use href="#seal"/></svg><span>Try Again</span></button>
+ <div class="pair"><button class="inset" data-cmd="board"><svg><use href="#cup"/></svg>Leaderboard</button><button class="inset" data-cmd="home">Main Menu</button></div>
+ <a class="support" href="https://github.com/seenpeh/rostam-and-the-white-div" target="_blank" rel="noopener"><svg><use href="#star"/></svg>Star on GitHub</a>
+</nav>
+<div id="tools">
+ <button aria-label="Mute" data-cmd="mute"><svg viewBox="0 0 24 24"><path d="M2 9h4l5-5v16l-5-5H2Z" fill="currentColor"/><path id="speaker" d="M15 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+ <button aria-label="Toggle fullscreen" data-cmd="fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+</div>
+<div id="footer"><span id="hints"></span><button data-cmd="guide">Combat Guide</button></div>
+</main>
+<div id="touch" hidden>
+ <div id="turn">Turn your device for a wider view</div>
+ <button id="pause" data-cmd="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 4v16m8-16v16" stroke-width="4"/></svg></button>
+ <div id="left"><div id="stick" aria-label="Movement stick"><div id="knob"></div></div><button id="walk" aria-pressed="false">Walk</button></div>
+ <div id="right">
+  <button id="spin" data-strike="spin">Spin</button>
+  <button data-strike="j">Light</button><button data-strike="k" id="heavy">Heavy</button>
+  <button data-strike="l">Parry</button><button data-strike=" ">Dodge</button>
+ </div>
+</div>
+<dialog id="sheet" aria-labelledby="heading">
+ <h2 id="heading"></h2>
+ <section id="pauseMenu" class="menu-list">
+  <button class="inset" data-cmd="resume">Resume</button>
+  <button class="inset" data-cmd="guide">Combat Guide</button>
+  <button class="inset" data-cmd="settings">Settings</button>
+  <button class="inset" data-cmd="restart">Restart</button>
+  <button class="inset" data-cmd="home">Main Menu</button>
+ </section>
+ <section id="options">
+  <label><span>Music</span><input id="music" type="range" min="0" max="100" step="5"><output for="music"></output></label>
+  <label><span>Combat sounds</span><input id="effectsLevel" type="range" min="0" max="100" step="5"><output for="effectsLevel"></output></label>
+  <label>Mute all audio<input id="muteAll" type="checkbox"></label>
+  <label>Reduce shake and flashes<input id="gentle" type="checkbox"></label>
+  <label>Darken edges during combat<input id="shadeEdges" type="checkbox"></label>
+  <button class="setting" id="screenOption" data-cmd="fullscreen">Toggle fullscreen</button>
+ </section>
+ <section id="rankings">
+  <p id="scope"></p>
+  <table><thead><tr><th>Rank</th><th>Result</th><th>Time</th><th>Parries</th><th>Breaks</th></tr></thead><tbody id="scores"></tbody></table>
+  <p id="empty">Finish a battle to record your first result.</p>
+ </section>
+ <section id="manual">
+  <dl id="guideRows"></dl>
+  <p>Deflect strikes and grabs to refill stamina. Break posture for fivefold damage and healing. Dodge crimson limbs. Crossed arms reflect your attacks.</p>
+ </section>
+ <button class="inset" id="back" data-cmd="back">Back</button>
+</dialog>
+<div id="announce" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>

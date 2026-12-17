@@ -1,5 +1,5 @@
 const gold='#e7bb69',ivory='#fff1c7',dark='#061726',jade='#56e0cb',red='#dc4e32'
-let buttons=[],pointer={x:-1,y:-1}
+let device='keyboard',dualShock=false
 function label(str,x,y,size,col=ivory,space=0,font='Cinzel',align='center',stroke=0){
  c.save();c.font=size+'px '+font;c.textAlign=align;c.textBaseline='alphabetic'
  if('letterSpacing' in c)c.letterSpacing=space+'px'
@@ -62,40 +62,29 @@ const controls=surface(W,H,()=>{
  }c.globalAlpha=1
  line(0,814,1600,814,'#ffdf86',2);line(0,819,1600,819,'#a26727')
  for(let x of [78,1522])rosette(x,851,20)
- let data=[['W A S D','Move',133],['J','Light',403],['K','Heavy',603],['L','Parry',811],['Space','Dodge',1007],['Esc','Pause',1280]]
- for(let [key,text,x] of data){
-  let width=key.length===1?41:key==='Space'?92:key==='Esc'?64:127
-  c.beginPath();c.roundRect(x,832,width,38,6);paint('#152e40','#d7ad63',1.35)
-  label(key.toUpperCase(),x+width/2,859,key.length===1?24:19,ivory,1)
-  label(text,x+width+14,860,29,'#fff1d6',.36,'Garamond','left')
-  if(x>133)jewel(x-40,852,4,'#c89c5b')
- }
 })
-function hot(x,y,w,h){return abs(pointer.x-x)<=w/2&&abs(pointer.y-y)<=h/2}
-function button(x,y,str,key,w=326){
- let hover=hot(x,y,w,78);buttons.push({x,y,w,h:78,key})
- move(x,y,0,w/326,1)
- if(hover)glow(0,0,268,80,'#ff9b4590')
- c.shadowColor='#020d1eee';c.shadowBlur=14;c.shadowOffsetY=6
- let shape='M-162 0Q-142 -8 -138 -23Q-125 -24 -121 -37H121Q125 -24 138 -23Q142 -8 162 0Q142 8 138 23Q125 24 121 37H-121Q-125 24 -138 23Q-142 8 -162 0Z'
- path(shape,grad(0,-38,0,36,hover?'#f26232':'#d6512c',hover?'#c6371b':'#a42518','#671412'),'#fede84',3)
- c.shadowColor='transparent'
- move(0,0,0,.948,.86);path(shape,null,'#ecaf59',1.35);end()
- for(let i of [1,-1]){jewel(i*131,0,6);jewel(i*115,0,2.5)}
- label(str,0,10,27,'#ffefc8',1.4)
- end()
-}
-function icons(){
- for(let [x,k] of [[1450,'m'],[1512,'f']]){
-  let y=67;buttons.push({x,y,w:56,h:56,key:k})
-  move(x,y);oval(0,0,25,25,hot(x,y,56,56)?'#176361':'#071d30ed',gold,1.7)
-  c.lineCap='round';c.lineJoin='round'
-  if(k==='m'){
-   path('M-13 -5H-8L-2 -11V11L-8 5H-13Z',ivory)
-   path(muted?'M5 -5L14 5M5 5L14 -5':'M3 -5Q9 0 3 5M8 -10Q19 0 8 10',null,ivory,2.35)
-  }else path('M-11 -4V-11H-4M4 -11H11V-4M11 4V11H4M-4 11H-11V4',null,ivory,2.4)
-  end()
+function drawPrompts(){
+ const pad=device==='pad'
+ const list=pad?(dualShock?['L Stick','□','△','L1','×','Options']:['L Stick','X','Y','LB','A','Menu']):['W A S D','J','K','L','Space','Esc']
+ const actions=['Move','Light','Heavy','Parry','Dodge','Pause']
+ const keys=['','j','k','l',' ','escape']
+ for(let i=0;i<list.length;i++){
+  const x=[126,403,601,809,1010,1255][i],w=[128,44,44,55,90,94][i],k=keys[i]
+  c.beginPath();c.roundRect(x,832,w,38,6);paint('#152e40','#d7ad63',1.35)
+  const symbol=dualShock&&pad&&[1,2,4].includes(i)
+  label(list[i].toUpperCase(),x+w/2,859,list[i].length===1?24:18,ivory,1,symbol?'sans-serif':'Cinzel')
+  label(actions[i],x+w+14,860,29,'#fff1d6',.36,'Garamond','left')
+  if(i)jewel(x-40,852,4,'#c89c5b')
+  if(mode==='fight'&&i>0&&i<5){
+   const cd=k==='l'?hero.parryCD/.59:k===' '?hero.cd/dodgeCooldown:0
+   if(hero.energy<actionCost(k))box(x+2,834,w-4,34,'#8b3023ae')
+   if(held[k])box(x+2,834,w-4,34,'#f0bf5945')
+   if(cd>0){box(x+1,875,w-2,3,'#42262a');box(x+1,875,(w-2)*(1-cd),3,jade)}
+  }
  }
+}
+function actionCost(k){
+ return k===' '?27:k==='l'?7:k==='spin'?moves[6][2]:moves[nextStrike(hero,k,held.shift)][2]
 }
 const titleArt=surface(W,H,()=>{
  sun(800,135,64)
@@ -148,7 +137,6 @@ function hud(){
  oval(0,0,41,41,dark,gold,1.8)
  label(['I','II','III'][div.phase-1],1,12,32,ivory,1)
  end()
- buttons.push({x:800,y:78,w:86,h:90,key:'escape'})
  const d=div
  for(let i=0;i<2;i++){
   let x=i?1430:170,b=i?(d.state==='stun'?100*(1-ratio(d)):d.posture):hero.energy,fill=i?'#f6b848':strain>0?'#ef5634':'#79daca'
@@ -161,53 +149,34 @@ function hud(){
  }
 
 }
-function guideText(){
- const rows=[
- ['L   Parry','Deflect strikes and grabs to refill stamina and build posture.'],
- ['Space   Dodge','Evade a crimson limb. Roll through the stomp or its wave.'],
- ['J   Light','Overhead, rising, level, diagonal. Tap J as each blow lands.'],
- ['K   Heavy','Strike with both hands for 3×. Shift + K sweeps across.'],
- ['Finishers','J K   3.5×      ·      J J K   4×      ·      J J K K   4.5×']
- ]
- rows.forEach(([a,b],i)=>{
-  let y=318+i*53
-  label(a,477,y,23,gold,.6,'Cinzel','right')
-  label(b,516,y,26,ivory,0,'Garamond','left')
- })
- label('During stagger, each hit restores '+combatSettings.staggerHeal+' health and deals fivefold damage.',800,605,27,ivory,0,'Garamond')
- label('Time the last K during the backhand to pursue the falling Div.',800,644,26,gold,0,'Garamond')
+function defeat(){
+ const age=lossAge()
+ c.save()
+ c.globalAlpha=ease(0,1.1,age)
+ box(0,0,W,H,grad(0,0,0,820,'#08081dbf','#180911ef','#0d0914c9'))
+ glow(800,404,677,315,'#5b121aa1')
+ c.globalAlpha=ease(.05,.95,age)
+ sun(800,233,48)
+ const ink=grad(0,322,0,449,'#ffe9bd','#f7bd7c','#c75b42')
+ label('YOU LOST',800,446,132,ink,7,'Cinzel','center',5)
+ flourish(800,485,316)
+ c.globalAlpha=ease(.55,1.36,age)
+ label(tip,800,557,34,ivory,0,'Garamond','center',3)
+ c.restore()
 }
-function overlay(){
+function victory(){
  box(0,0,W,H,'#010c20ac')
  glow(800,436,687,569,'#061525ff')
- sun(800,131,49)
- if(paused||guide){
-  box(0,0,W,H,'#030d238c')
-  label(guide?'Combat Guide':'Paused',800,253,51,ivory,2)
-  guideText()
-  button(800,723,guide?'Back':'Resume','enter')
-  if(paused){
-   label('R   Restart',1117,733,22,gold,1)
-   buttons.push({x:1117,y:716,w:206,h:54,key:'r'})
-  }
- }else{
-  let won=mode==='won'
-  label(won?'THE SEVENTH LABOR':'THE WHITE DIV',800,287,25,gold,4)
-  label(won?'Victory':'Defeat',800,390,89,ivory,3);flourish(800,430,270)
-  let time=Math.floor(elapsed/60)+':'+String(Math.floor(elapsed)%60).padStart(2,'0')
-  label(won?time+'    ·    '+stats.hits+' strikes    ·    '+stats.parries+' parries    ·    '+stats.breaks+' breaks':tip,800,500,32,ivory,0,'Garamond')
-  button(800,600,won?'Fight Again':'Retry','enter')
- }
- icons()
+ sun(800,167,49)
+ label('THE SEVENTH LABOR',800,287,25,gold,4)
+ label('Victory',800,390,89,ivory,3);flourish(800,430,270)
+ const time=Math.floor(elapsed/60)+':'+String(Math.floor(elapsed)%60).padStart(2,'0')
+ label(time+'    ·    '+stats.hits+' strikes    ·    '+stats.parries+' parries    ·    '+stats.breaks+' breaks',800,500,32,ivory,0,'Garamond')
 }
 function render(){
- buttons=[];renderWorld()
+ renderWorld()
  if(mode==='title'){
-  c.drawImage(titleArt,0,0);button(800,560,'Begin Battle','enter',349);icons()
-  label('Combat Guide',800,660,24,ivory,2,'Cinzel','center',4)
-  buttons.push({x:800,y:650,w:266,h:53,key:'h'})
-  for(let dir of [-1,1])jewel(800+dir*135,650,5,gold)
-  if(guide){buttons=[];overlay()}
+  c.drawImage(titleArt,0,-22)
  }else{
   if(!['finish','victoryFall','death','lost','won'].includes(mode)&&!paused)hud()
   if(mode==='intro'||mode==='transition'){
@@ -218,17 +187,17 @@ function render(){
    flourish(800,345,241);c.globalAlpha=1
   }
   if(mode==='finish'||mode==='victoryFall'||mode==='death'){let a=48*ease(0,.34,mt);box(0,0,W,a,dark);box(0,814-a,W,a,dark)}
-  if(paused||mode==='lost'||mode==='won')overlay()
+  if(mode==='lost')defeat()
+  else if(mode==='won')victory()
  }
  c.drawImage(controls,0,0)
- if(mode==='fight'){
-  for(let [k,x,w,cd] of [['l',811,41,hero.parryCD/.59],[' ',1007,92,hero.cd/.793],['j',403,41,0],['k',603,41,0]]){
-   const cost=k===' '?27:k==='l'?7:k==='k'?moves[nextStrike(hero,'k',held.shift)][2]:moves[nextStrike(hero,'j')][2]
-   if(hero.energy<cost)box(x+2,834,w-4,34,'#8b3023ae')
-   if(held[k])box(x+2,834,w-4,34,'#f0bf5945')
-   if(cd>0){box(x+1,875,w-2,3,'#42262a');box(x+1,875,(w-2)*(1-cd),3,jade)}
+ if(!['title','won','lost'].includes(mode)){
+  if(device!=='touch')drawPrompts()
+  else {
+   flourish(800,853,163)
+   label('THE SEVENTH LABOR',360,863,26,gold,4)
+   label('PHASE '+['I','II','III'][div.phase-1],1240,863,26,gold,4)
   }
  }
  c.drawImage(frame,0,0)
- canvas.style.cursor=buttons.some(b=>hot(b.x,b.y,b.w,b.h))?'pointer':'default'
 }
