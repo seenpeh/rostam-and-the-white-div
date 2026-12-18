@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mazandaran · Rostam and the White Div</title>
+<style>
+@font-face{font-family:Cinzel;src:url(data:font/woff2;base64,FONT1)}
+@font-face{font-family:Garamond;src:url(data:font/woff2;base64,FONT2)}
+*{box-sizing:border-box}
+body{margin:0;background:#101d28;color:#f6e2bb;font:20px Garamond,serif}
+main{width:min(1150px,96vw,132vh);margin:2vh auto}
+header,nav,.bar,.caption{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #937342;padding-bottom:10px}
+h1,h2,button,select{font:16px Cinzel,serif;color:#ffe5ab;margin:0}
+h1{font-size:clamp(21px,3.5vw,34px)}
+h2{font-size:clamp(15px,2.1vw,21px)}
+button,select{cursor:pointer;border:1px solid #977c51;padding:9px 12px;background:#192e39;border-radius:3px;font-size:14px}
+button[aria-pressed=true]{background:#ceac68;border-color:#ffe5ab;color:#172331}
+button:hover,select:hover{border-color:#fff0c0}
+:focus-visible{outline:3px solid #8fe1cd;outline-offset:2px}
+nav{margin:12px 0;gap:6px}
+nav button{flex:1 0 auto}
+canvas{width:100%;display:block}
+input{margin:10px 0;width:100%;accent-color:#efc577;cursor:pointer}
+.caption{margin-top:14px;color:#cfbd9e;justify-content:space-between}
+output{font:14px system-ui;margin-left:auto;color:#e3d1ae;font-variant-numeric:tabular-nums}
+p{margin:4px 0 0;font-size:18px}
+@media(max-width:760px){main{width:97vw;margin:8px auto}nav,.bar,header{gap:4px}nav{margin:5px 0}button,select{font-size:12px;padding:7px}header span{font-size:15px}output{font-size:12px}}
+@media(orientation:landscape) and (max-height:570px){
+ main{width:min(97vw,165vh);margin:0 auto}
+ header,.caption,p{display:none}
+ nav,.bar{gap:3px;margin:3px auto}
+ button,select,output{font-size:11px;padding:4px}
+ input{margin:2px 0;height:13px}
+ canvas{width:min(100%,calc((100vh - 90px)*1.7778));margin:auto}
+}
+</style>
+<main>
+<header><h1>Mazandaran</h1><span>Rostam and the White Div &nbsp; · &nbsp; Character study C</span></header>
+<nav aria-label="Motion"></nav>
+<canvas width="1600" height="900" aria-label="Current animation on the left and Mazandaran on the right"></canvas>
+<input type="range" min="0" max="1" value="0" id="scrub" aria-label="Animation time">
+<div class="bar">
+<button id="toggle">Pause</button>
+<button id="prev" aria-label="Previous drawing">◀</button><button id="forward" aria-label="Next drawing">▶</button>
+<select id="pace" aria-label="Playback speed"><option value="1">1× speed</option><option value=".5">½ speed</option><option value=".25">¼ speed</option></select>
+<button id="contactBtn">Impact</button><button id="solo" aria-pressed="false">C only</button>
+<output></output></div>
+<div class="caption"><h2>Preparing the paintings…</h2><span id="details"></span></div>
+<p></p>
+</main>
+<script>
+'use strict';
+(async()=>{
+const loadImage=async src=>{let img=new Image;img.src=src;await img.decode();return img}
+const art=await Promise.all(ARTDATA.map(loadImage))
+const book=ANIMDATA
+const sheets=Object.fromEntries(await Promise.all(Object.entries(SHEETDATA).map(async ([k,v])=>[k,await loadImage(v)])))
+await Promise.all(['Cinzel','Garamond'].map(f=>document.fonts.load('24px '+f)))
+/*CODE*/
+})().catch(e=>{document.querySelector('h2').textContent=e.message;console.error(e)})
+</script>
+<!-- LICENSES -->
+</html>

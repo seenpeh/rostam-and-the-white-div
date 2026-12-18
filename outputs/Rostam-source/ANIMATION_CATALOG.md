@@ -18,6 +18,17 @@ Shared pose anchors are in `motion.js`. The rig and controller blend the selecte
 
 All eleven strike modules have a contact.webp. Three combo finishers and three Deev wind-ups also have individual secondary drawings. These are the gameplay sprites. The files sit beside the references in each motion folder. The Deev frame numbers assume phase one and the catalog wind-up time.
 
+## Mazandaran · study C
+
+The [six-motion comparison](mazandaran/README.md) uses separate [drawings and exposure timings](mazandaran/keys.json). The production animation IDs below are unchanged.
+
+- rostam_idle_guard · Guard · 6 poses
+- rostam_run_forward · Run · 8 poses
+- rostam_light_reverse_sweep_02 · Rising sweep · 9 poses
+- rostam_heavy_two_handed_rotational_swing_01 · Two-hand swing · 15 poses
+- deev_attack_overhead_smash · Overhead smash · 16 poses
+- deev_recoil_rotation · Recoil · 5 poses
+
 ## Earlier whole-figure pilot
 
 

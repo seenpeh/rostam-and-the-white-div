@@ -13,7 +13,7 @@ for(const [id,f] of Object.entries(paths)){
  }
  pilot[id]=rec
 }
-const files=['init','illumination','combat-settings','@animations','rig','skeleton','skin','render-fighters','engine','pigment','fx','ui','viewer']
+const files=['init','illumination','combat-settings','@animations','rig','skeleton','skin','render-fighters','engine','pigment','fx','ui','capture','viewer']
 let html=get('viewer.html').replace('FONT1',data('cinzel/files/cinzel-latin-700-normal.woff2')).replace('FONT2',data('garamond/files/cormorant-garamond-latin-600-normal.woff2')).replace('LICENSES',get('cinzel/LICENSE')+'\n'+get('garamond/LICENSE'))
 html=html.replace('CLIPFILES',JSON.stringify(paths)).replace('/*CODE*/',()=>files.map(x=>x==='@animations'?sources:get(x+'.js')).join('\n')).replace('ARTDATA',()=>JSON.stringify(['miniature','hero','div','reference','turn'].map(x=>'data:image/webp;base64,'+data(x+'.webp')).concat(require('./cel-pack.cjs').celData())))
 fs.writeFileSync('Animation-Viewer.html',html.replace('PILOTDATA',JSON.stringify(pilot)))

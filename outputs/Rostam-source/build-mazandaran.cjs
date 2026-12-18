@@ -1,0 +1,17 @@
+// Independent, offline comparison. Both sides play the production combat clock.
+const fs=require('node:fs')
+const text=f=>fs.readFileSync(f,'utf8'),data=f=>fs.readFileSync(f).toString('base64')
+const webp=f=>'data:image/webp;base64,'+data(f+'.webp')
+const sources=require('./animation-pack.cjs')()
+const parts=['init','illumination','combat-settings','@animations','rig','skeleton','skin','render-fighters','engine','pigment','fx','ui','capture','mazandaran/review']
+const manifest=JSON.parse(text('mazandaran/keys.json'))
+const atlas=Object.fromEntries(Object.keys(manifest.sheets).map(k=>[k,webp('mazandaran/'+k)]))
+const html=text('mazandaran/review.html')
+ .replace('FONT1',data('cinzel/files/cinzel-latin-700-normal.woff2'))
+ .replace('FONT2',data('garamond/files/cormorant-garamond-latin-600-normal.woff2'))
+ .replace('LICENSES',()=>text('cinzel/LICENSE')+'\n'+text('garamond/LICENSE'))
+ .replace('ARTDATA',()=>JSON.stringify(['miniature','hero','div','reference','turn'].map(webp).concat(require('./cel-pack.cjs').celData())))
+ .replace('SHEETDATA',()=>JSON.stringify(atlas))
+ .replace('ANIMDATA',()=>JSON.stringify(manifest))
+ .replace('/*CODE*/',()=>parts.map(n=>n==='@animations'?sources:text(n+'.js')).join('\n'))
+fs.writeFileSync('Mazandaran.html',html)

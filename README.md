@@ -1,6 +1,6 @@
 # Rostam and the White Div
 
-[Play the game](https://seenpeh.github.io/rostam-and-the-white-div/) · [Animation viewer](https://seenpeh.github.io/rostam-and-the-white-div/Animation-Viewer.html)
+[Play the game](https://seenpeh.github.io/rostam-and-the-white-div/) · [Animation viewer](https://seenpeh.github.io/rostam-and-the-white-div/Animation-Viewer.html) · [Mazandaran motion study](https://seenpeh.github.io/rostam-and-the-white-div/Mazandaran.html)
 
 Fight Div-e Sepid in an illustrated Persian miniature inspired by Rostam’s seventh labor in the Shahnameh. The 2D game runs in a browser with a keyboard, a standard gamepad or a touchscreen.
 
@@ -28,7 +28,8 @@ Run these commands from the repository root with Node.js 22 or later.
 cd outputs/Rostam-source
 node build.cjs --pages
 node build-viewer.cjs
-cp Animation-Viewer.html ../../docs/
+node build-mazandaran.cjs
+cp Animation-Viewer.html Mazandaran.html ../../docs/
 node check.cjs test
 ```
 
