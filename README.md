@@ -1,8 +1,10 @@
 # Rostam and the White Div
 
-[Play the game](https://seenpeh.github.io/rostam-and-the-white-div/) · [Animation viewer](https://seenpeh.github.io/rostam-and-the-white-div/Animation-Viewer.html) · [Mazandaran motion study](https://seenpeh.github.io/rostam-and-the-white-div/Mazandaran.html)
+[Play the game](https://seenpeh.github.io/rostam-and-the-white-div/) · [Animation viewer](https://seenpeh.github.io/rostam-and-the-white-div/Animation-Viewer.html) · [Original six-motion comparison](https://seenpeh.github.io/rostam-and-the-white-div/Mazandaran.html)
 
 Fight Div-e Sepid in an illustrated Persian miniature inspired by Rostam’s seventh labor in the Shahnameh. The 2D game runs in a browser with a keyboard, a standard gamepad or a touchscreen.
+
+The 2D Mazandaran edition uses full-body drawings for all 59 animation clips. See the [animation catalog](outputs/Rostam-source/ANIMATION_CATALOG.md) for the drawing sequences, timing and gameplay properties.
 
 | Action | Keyboard | Xbox / PlayStation | Touch |
 | --- | --- | --- | --- |
@@ -30,6 +32,7 @@ node build.cjs --pages
 node build-viewer.cjs
 node build-mazandaran.cjs
 cp Animation-Viewer.html Mazandaran.html ../../docs/
+node mazandaran/verify.cjs
 node check.cjs test
 ```
 

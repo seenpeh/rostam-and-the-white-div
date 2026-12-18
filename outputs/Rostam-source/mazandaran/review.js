@@ -51,7 +51,7 @@ function drawStudy(){
  c.drawImage(page,0,0)
  if(!soloMode){
   line(800,153,800,812,'#a06b35',2);jewel(800,151,10,'#9c602e');jewel(800,812,10,'#9c602e')
-  studyTitle(400,'Current game')
+  studyTitle(400,'Previous rig')
   move(isR?335:427,775,0,isR?(sheet==='stride'?.418:.329):.522)
   glow(0,0,510,43,'#472311a0')
   c.translate(0,-p.air/(isR?.223:.375))

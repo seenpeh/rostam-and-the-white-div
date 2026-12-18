@@ -104,8 +104,7 @@ function portrait(p,x,y){
  oval(0,0,55,55,dark,gold,2)
  for(let i=0;i<36;i++){c.rotate(tau/36);jewel(0,51,3.2,i%2?gold:'#56bbab')}
  oval(0,0,46,46,p===hero?'#12656f':'#7e271e',gold,2);c.clip()
- if(p===hero){sprite('plume',-12,-24,296,81,0,.24);sprite('hero',-2,-1,332,212,0,.25)}
- else sprite('head',1,2,166,187,0,.234)
+ paintPortrait(p===hero)
  end()
 }
 function bar(p){

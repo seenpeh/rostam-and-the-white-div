@@ -21,15 +21,10 @@ function pack(writeCatalog=false){
   let d=typeof v.duration==='number'?v.duration+' s':v.duration
   if(v.slot!=null||v.evasion)d=Number((v.duration/1.3).toFixed(3))+' s'
   if(v.kind&&v.response!=='parry'&&v.recovery<.86)d=v.wind+' + '+v.delivery+' + 0.86 s'
-  const base=f.slice(0,-3)
-  const drawings=[]
-  if(v.slot!=null)drawings.push('[Impact, frame '+(Math.round(v.inkTick/1.3)+1)+']('+base+'/contact.webp)')
-  if(v.accent){
-   const a=v.accent
-   const frame=a.tick==null?Math.round(v.wind*120*a.fraction):Math.ceil(a.tick/1.3)+1
-   drawings.push('['+a.name.replaceAll('_',' ')+', frame '+frame+']('+base+'/'+a.name+'.webp)')
-  }
-  const art=drawings.length?'<br>'+drawings.join(' · '):''
+  const seq=require('./mazandaran/choreography.cjs')[v.id]
+  const names=require('./mazandaran/pack.cjs').names
+  const files=[...new Set(seq.split(' ').filter(k=>k!=='*').map(k=>names[k[0]]))]
+  const art='<br>'+files.map(name=>'['+name+'](mazandaran/'+name+'.webp)').join(' · ')+'<br>\x60'+seq+'\x60'
   rows.push('| [`'+v.id+'`]('+f+')<br>`'+f+'` | '+d+' | '+v.description+' | '+v.properties+art+' |')
  }
  if(writeCatalog)fs.writeFileSync('ANIMATION_CATALOG.md',[
@@ -41,11 +36,8 @@ function pack(writeCatalog=false){
   'The three times on each Deev attack are wind-up, delivery and recovery. Phase and sequence position determine wind-up. A chain can shorten a parryable recovery to 0.182 s. Unparryable moves have at least 0.86 s of recovery.','',
   'See [joint motion and foot placement](README.md#joint-motion-and-foot-placement) for shoulder travel, elbow path planning, grip constraints, planted soles and how to inspect them in the viewer.','',
   'Shared pose anchors are in `motion.js`. The rig and controller blend the selected clip with the current pose. Foot plants, weapon constraints, cloth, stagger overlays and impact physics are evaluated continuously. Adjust healing in `combat-settings.js`.','',
-  '## Replacement drawings','',
-  'All eleven strike modules have a contact.webp. Three combo finishers and three Deev wind-ups also have individual secondary drawings. These are the gameplay sprites. The files sit beside the references in each motion folder. The Deev frame numbers assume phase one and the catalog wind-up time.','',
-  '## Mazandaran · study C','',
-  'The [six-motion comparison](mazandaran/README.md) uses separate [drawings and exposure timings](mazandaran/keys.json). The production animation IDs below are unchanged.','',
-  ...require('./mazandaran/keys.json').clips.map(([id,title,,keys])=>'- '+id+' · '+title+' · '+keys.length+' poses'),'',
+  '## Mazandaran drawings','',
+  'The game and the animation viewer share the [timed poses](mazandaran/choreography.cjs) and [registration data](mazandaran/atlas.json). Each row lists the sheets and sequence in playback order. An asterisk marks contact. A number after a colon gives the relative hold length. See the [editing guide](mazandaran/README.md).','',
   '## Earlier whole-figure pilot','','',
   'The earlier study is preserved under `references/` in the original 52 folders. Its poses predate the current arm lengths and attack timing. Filter the viewer by **AI pilot**. Switch the drawing menu between the current game, original source poses and generated passes. The Joints control overlays the live rig.','',
   'The following pilot folders contain registered whole-character WebP drawings. They are excluded from gameplay because the hand positions, reach and silhouettes drift. See [pilot findings](PILOT.md).','',

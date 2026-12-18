@@ -86,6 +86,10 @@ function drawView(){
   const unit=isR?.247:.317
   c.drawImage(batch[pass][key],-432/unit,-458/unit,864/unit,528/unit)
   el('description').textContent=['Anticipation','Contact','Recovery'][key]+' · Holding drawing '+(key+1)+' of 3 from frame '+batch.poses[key].frame+'. Joints show the live rig for comparison.'
+ }else if(!skeleton&&(el('raw').hidden||!el('raw').classList.contains('active'))){
+  const {scene,time}=frames[idx]
+  const pose=paintedPose(p,isR,scene,time,t)
+  paintFighter(p,isR,pose)
  }else if(isR)drawHero(p,t,el('raw').classList.contains('active'))
  else drawDiv(p,t,el('raw').classList.contains('active'))
  if(skeleton)overlaySkeleton(r)
@@ -102,6 +106,7 @@ function selectAnimation(id,seq=''){
  route=seq;el('sequence').value=seq
  if(!clips[id])id=startID
  active=id
+ el('raw').classList.remove('active');el('raw').setAttribute('aria-pressed',false)
  el('pass').hidden=!!route||!tests[id]
  el('impact').hidden=clips[id].slot==null
  el('raw').hidden=clips[id].slot==null&&!clips[id].accent

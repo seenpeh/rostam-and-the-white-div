@@ -1,17 +1,17 @@
-# Mazandaran · study C
+# Mazandaran · 2D animation
 
-Run `node build-mazandaran.cjs` from the source directory and open `Mazandaran.html`. The offline page compares the current game renderer with whole-body drawings based on the approved Mazandaran character study. Both sides use one captured simulation. Nothing in the gameplay bundle loads the study.
+The playable game and the default view of the animation catalog use full-body paintings based on [character study C](model.png). Fifteen transparent WebP sheets contain the fighters, their clothes and weapons. Each rendered pose comes from a single drawing. The simulation runs at 120 Hz, while each drawing stays on screen for its authored exposure. Slow motion, hit stops and defensive cancellations follow game time.
 
-Choose a motion, select 1×, ½ or ¼ speed, and use **Impact** to inspect the game's contact tick. The arrow buttons step between drawings. The slider scrubs individual simulation ticks. A short hold between repetitions leaves the timing of each attack unchanged. Reduced-motion preferences start the viewer paused.
+## Editing a clip
 
-## Editing drawings
+1. Find the ID in [the catalog](../ANIMATION_CATALOG.md). Its module controls gameplay timing and properties. Its entry in [choreography.cjs](choreography.cjs) controls the drawings. The build requires an entry for every ID.
+2. A sequence like `P1:2 P2:3 P4 * P3:2 P4 P1 B1` describes the short jab. P3 is the contact drawing. The number after a colon is the relative duration of that drawing. The asterisk separates anticipation from impact and recovery. Each side scales to its own portion of the existing move. A shortened attack still reaches the same drawing on impact.
+3. In [atlas.json](atlas.json) each entry contains the rectangle x, y, width and height, the ground origin relative to its top left, and a uniform scale. Optional final coordinates locate the mace head or striking limb relative to the origin. The drawing numbers start at one. P3 means the third entry of dpunch. [pack.cjs](pack.cjs) maps all prefixes to filenames.
+4. To change just one clip, give any replacement drawing a new rectangle and reference it only in that clip. Shared drawing edits affect every sequence using the same key. [playback.js](playback.js) selects tracks, aligns the artwork with the simulation and anchors the effects.
+5. Run `node build.cjs --pages`, `node build-viewer.cjs` and `node mazandaran/verify.cjs` in the source directory. Copy the new Animation-Viewer.html into docs for Pages. The game works offline directly from Rostam.html.
 
-The six transparent WebP atlases store complete figures including hands, weapons and costume. No limb interpolation or crossfade is applied. Edit [keys.json](keys.json) to register a replacement.
+## Review
 
-- Each sheet entry gives the source rectangle (x, y, width, height), ground anchor relative to the rectangle, and uniform scale correction. Mace drawings also record the head center relative to the anchor.
-- Each clip lists its game ID, menu title, default sheet, and ordered exposures. Each exposure gives the fraction of the animation where it starts, a one-based drawing number and optionally an alternate sheet. An asterisk tracks the first contact tick from the game simulation. The extra drawings in weight and lift bridge large changes in orientation.
-- A full-speed run includes two measured steps from the first landing. The movement cycle rounds each step up to a whole tick, as in the game.
+The catalog's normal playback uses the same resolver as the fight. The joint and rig inspection modes show the older articulated model for comparing movement and reach. The collision simulation retains the constrained skeleton, including its weapon depth and existing damage windows. The painted forms approximate these volumes. Look for differences in the length of the mace, silhouettes and boot placement, especially on foreshortened strikes.
 
-## Scope
-
-These are visual tests. Attack windows, damage, hitboxes and input timing are unchanged. The painted mace has a shorter shaft in some foreshortened poses. Plume, fur, ornament and boot placement still vary slightly between drawings. The comparison tests the timing and silhouettes at the same scale within each clip. It does not establish weapon reach against a moving opponent. Review these differences before replacing game art across all actions.
+The separate [six-motion study](keys.json) preserves the earlier comparison. Build it with `node build-mazandaran.cjs` and open Mazandaran.html. Changes to its original timing file do not modify gameplay.

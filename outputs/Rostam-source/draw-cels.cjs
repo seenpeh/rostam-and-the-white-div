@@ -6,7 +6,15 @@ const get=f=>fs.readFileSync(f,'utf8')
  try{
  const page=await b.newPage()
  page.on('pageerror',e=>console.error(e))
+ // Regenerate historical rig references using the original source textures.
+ const legacy=['hero','div','reference','turn'].map(n=>'data:image/webp;base64,'+fs.readFileSync(n+'.webp').toString('base64'))
  const game=get('Rostam.html').replace('requestAnimationFrame(frameLoop)\n\n})',`
+ const art0=art[0]
+ const textures=await Promise.all(${JSON.stringify(legacy)}.map(async src=>{const im=new Image;im.src=src;await im.decode();return im}))
+ art.splice(0,art.length,art0,...textures)
+ ${get('legacy-parts.js')}
+ ${get('skin.js')}
+ ${get('render-fighters.js')}
  ${get('ink-master.js')}
  window.printAccent=i=>{
   reset();action('enter');tm=0;hero.x=455;div.x=1220;div.cool=30

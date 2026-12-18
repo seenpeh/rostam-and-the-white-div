@@ -1,5 +1,5 @@
 const fs=require('fs'),get=f=>fs.readFileSync(f,'utf8')
-const init=get('init.js').split('const parts=')[0]
+const init=get('init.js').split('const scenery=')[0]
 const harness=`
 let beat=0,musicTime=0,master,audio,seed=1
 const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
@@ -34,6 +34,7 @@ for(let plan of plans){
  console.log(plan,results.filter(r=>r[0]==='won').length+'/'+count,avg.join(' '),results.filter(r=>r[0]==='fight').length+' timeouts')
 }
 `
-const run=new Function('document','plans','count','skill','debug','require',init+get('combat-settings.js')+require('./animation-pack.cjs')()+get('rig.js')+get('skeleton.js')+get('engine.js')+get('pigment.js')+get('fx.js')+get('strategy.js')+harness+(process.argv[2]==='test'?get('assertions.js'):'')) 
+const definitions=require('./animation-pack.cjs')()
+const run=new Function('document','plans','count','skill','debug','require',init+get('combat-settings.js')+definitions+require('./mazandaran/pack.cjs').code(definitions,1)+get('rig.js')+get('skeleton.js')+get('engine.js')+get('pigment.js')+get('fx.js')+get('strategy.js')+harness+(process.argv[2]==='test'?get('assertions.js'):''))
 const mode=process.argv[2]
 run({querySelector:()=>({getContext:()=>({})})},mode==='test'?[]:mode==='debug'?['mixed']:['mixed','light dodge','heavy only','parry only','light mash','roll mash','heavy dodge','no heavy','no light','no dodge'],mode==='debug'?1:Number(mode)||10,Number(process.argv[3])||.925,mode==='debug',require)

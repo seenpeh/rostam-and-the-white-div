@@ -38,7 +38,7 @@ p{margin:4px 0 0;font-size:18px}
 <main>
 <header><h1>Mazandaran</h1><span>Rostam and the White Div &nbsp; · &nbsp; Character study C</span></header>
 <nav aria-label="Motion"></nav>
-<canvas width="1600" height="900" aria-label="Current animation on the left and Mazandaran on the right"></canvas>
+<canvas width="1600" height="900" aria-label="Previous animation on the left and Mazandaran on the right"></canvas>
 <input type="range" min="0" max="1" value="0" id="scrub" aria-label="Animation time">
 <div class="bar">
 <button id="toggle">Pause</button>
@@ -79,6 +79,10 @@ function curve(arr,p){
  const a=arr[i-1],b=arr[i],t=clamp((p-a[0])/(b[0]-a[0]))
  return b.slice(1).map((v,j)=>lerp(a[j+1]??0,v,smooth(t)))
 }
+// Scene layers follow the simulation helpers.
+const scenery=art[0]
+function layer(d){return surface(1672,941,()=>{c.clip(new Path2D(d));c.drawImage(scenery,0,0)})}
+
 // Atlas pieces keep the coordinates of the original painting for joint positions.
 const parts={}
 function piece(name,id,x,y,w,h,mask,tint=0){
@@ -114,8 +118,6 @@ for(let i of [0,1]){
  piece('ankle'+i,2,1255,468,280,360,'M1330 561Q1403 429 1534 524V809L1360 808Z',i*.25)
  piece('toes'+i,2,1255,736,280,198,'M1354 771Q1424 733 1509 780L1534 934H1255V831Z',i*.25)
 }
-const scenery=art[0]
-function layer(d){return surface(1672,941,()=>{c.clip(new Path2D(d));c.drawImage(scenery,0,0)})}
 piece('knuckles',1,800,394,121,107,'M800 446L846 397L919 417V500H800Z',.14)
 // Separate the head, collar and sash at painted seams. The turn atlas
 // supplies both sides of the wraparound tiger pelt.
@@ -130,6 +132,11 @@ for(let i=0;i<2;i++){
  piece('grip'+i,1,795,393,123,110,'M812 450Q812 437 848 401L907 416Q933 471 870 496Q815 504 812 450Z',tint)
 }
 
+piece('front',4,0,0,870,887)
+piece('back',4,888,0,886,887)
+piece('gorzHead',3,601,85,483,458,`M671 290L671 281L614 209L708 228L718 214L704 192L728 198L738 186L725 95L795 155L807 152L820 117L842 147L883 151L950 96L944 185L979 221L1054 215L1007 277L1008 316L1073 363L983 382L973 404L977 426L951 421L965 498L892 456L865 466L839 468L809 530L790 464L756 453L693 409L674 377L671 362L610 350L667 315Z`)
+piece('gorzRod',3,60,363,721,903,`M680 395Q700 360 751 389Q791 434 755 466L716 500L695 521Q689 534 677 535L541 691Q542 699 527 713Q524 724 514 728L387 888Q391 900 376 910L300 1010L247 1077Q247 1090 227 1113L215 1123Q197 1140 205 1167Q217 1210 173 1229Q155 1236 134 1237Q106 1273 74 1242Q66 1224 79 1205C49 1169 75 1121 113 1119Q145 1118 157 1083Q159 1061 186 1050L317 877Q314 863 335 855L453 698Q454 685 468 680L484 658L615 491Q616 468 648 463Q649 449 657 442Q676 430 678 412Q668 409 680 395Z`)
+
 // Two ink masks let the tree and the lower margin move against the painted valley.
 const arch=layer('M0 0H285L201 136L329 204L442 157L481 233L381 329L339 456L436 551L571 616L651 676H0ZM1672 0H1329L1225 119L1159 336L1250 433L1082 571L948 673H1672Z')
 const foreground=surface(1672,941,()=>{
@@ -139,10 +146,6 @@ const foreground=surface(1672,941,()=>{
 })
 // Atlas coordinates are in the supplied manuscript image. Preserve the
 // irregular gilded outlines, including the narrow facets behind the spikes.
-piece('front',4,0,0,870,887)
-piece('back',4,888,0,886,887)
-piece('gorzHead',3,601,85,483,458,`M671 290L671 281L614 209L708 228L718 214L704 192L728 198L738 186L725 95L795 155L807 152L820 117L842 147L883 151L950 96L944 185L979 221L1054 215L1007 277L1008 316L1073 363L983 382L973 404L977 426L951 421L965 498L892 456L865 466L839 468L809 530L790 464L756 453L693 409L674 377L671 362L610 350L667 315Z`)
-piece('gorzRod',3,60,363,721,903,`M680 395Q700 360 751 389Q791 434 755 466L716 500L695 521Q689 534 677 535L541 691Q542 699 527 713Q524 724 514 728L387 888Q391 900 376 910L300 1010L247 1077Q247 1090 227 1113L215 1123Q197 1140 205 1167Q217 1210 173 1229Q155 1236 134 1237Q106 1273 74 1242Q66 1224 79 1205C49 1169 75 1121 113 1119Q145 1118 157 1083Q159 1061 186 1050L317 877Q314 863 335 855L453 698Q454 685 468 680L484 658L615 491Q616 468 648 463Q649 449 657 442Q676 430 678 412Q668 409 680 395Z`)
 // Feather the edge of the moving tree crowns back into the base painting.
 function crownLayer(x,y,w,h){
  return surface(w,h,()=>{
@@ -1794,41 +1797,7 @@ function ribbons(t,p,speed){
    end()
  }
 }
-// Vermilion wash and curling tongues of pigment in local limb space.
-function ember(x,y,a,s,k){
- if(!k)return
- move(x,y,a,s,s)
- c.globalAlpha*=k
- glow(-7,0,260,171,'#bc081298')
- glow(-30,4,161,99,'#ff401666')
- for(let side of [-1,1]){
-  move(0,0,0,1,side)
-  for(let i=0;i<3;i++){
-   move(i*63-82,55+sin(21*tm+side+i)*9,.29-i*.18,.9+.21*sin(tm*16+i),.79+.14*cos(tm*18-i))
-   path('M-85 -43 Q-81 67 -3 50 Q39 41 69 74 Q61 51 32 42 Q85 63 113 28 C58 57 28 -27 -32 10 Q-62 24 -85 -43','#ba121799')
-   path('M-77 -17 Q-66 40 -20 23 Q12 8 47 34 C4 21 -4 65 -59 30Z','#fa5427dc')
-   path('M-61 14 Q-45 42 -10 29 Q-35 49 -61 14','#ffbd60')
-   end()
-  }
-  end()
- }
- end()
-}
-function cuffShine(x,y,b,i,k){
- if(!(k>0))return
- move(x,y,b+(i?2.87:2.96),i?1.21:1.05)
- // Local coordinates on the turquoise cabochon and chased gold edge.
- move(i?-91:-146,i?-22:-19,.21)
- c.globalAlpha*=k
- path('M-38 -63Q1 0 -49 62Q-13 -3 -38 -63','#fff4b1','#f3c864',3)
- move(-12,-29+32*k,.42,k*.72+.31)
- path('M0 -56Q4 -5 40 0Q2 4 0 52Q-3 4 -46 0Q-5 -5 0 -56','#fff9df','#ecc062',2)
- line(-16,-21,16,21,'#fffad7',3)
- end();end();end()
-}
-
-// Sample the two painted sides on an elliptical ribcage. Bake the
-// scanlines only once per view. Width tapers into the red waist sash.
+// Cache the intermediate torso angles for rig inspection.
 const coatViews=new Map()
 function coatView(angle){
  const index=Math.round(angle*17)
@@ -2085,6 +2054,39 @@ function drawDiv(d,t,raw=false){
  end()
 }
 
+// Vermilion wash and curling tongues of pigment in local limb space.
+function ember(x,y,a,s,k){
+ if(!k)return
+ move(x,y,a,s,s)
+ c.globalAlpha*=k
+ glow(-7,0,260,171,'#bc081298')
+ glow(-30,4,161,99,'#ff401666')
+ for(let side of [-1,1]){
+  move(0,0,0,1,side)
+  for(let i=0;i<3;i++){
+   move(i*63-82,55+sin(21*tm+side+i)*9,.29-i*.18,.9+.21*sin(tm*16+i),.79+.14*cos(tm*18-i))
+   path('M-85 -43 Q-81 67 -3 50 Q39 41 69 74 Q61 51 32 42 Q85 63 113 28 C58 57 28 -27 -32 10 Q-62 24 -85 -43','#ba121799')
+   path('M-77 -17 Q-66 40 -20 23 Q12 8 47 34 C4 21 -4 65 -59 30Z','#fa5427dc')
+   path('M-61 14 Q-45 42 -10 29 Q-35 49 -61 14','#ffbd60')
+   end()
+  }
+  end()
+ }
+ end()
+}
+function cuffShine(x,y,b,i,k){
+ if(!(k>0))return
+ move(x,y,b+(i?2.87:2.96),i?1.21:1.05)
+ // Local coordinates on the turquoise cabochon and chased gold edge.
+ move(i?-91:-146,i?-22:-19,.21)
+ c.globalAlpha*=k
+ path('M-38 -63Q1 0 -49 62Q-13 -3 -38 -63','#fff4b1','#f3c864',3)
+ move(-12,-29+32*k,.42,k*.72+.31)
+ path('M0 -56Q4 -5 40 0Q2 4 0 52Q-3 4 -46 0Q-5 -5 0 -56','#fff9df','#ecc062',2)
+ line(-16,-21,16,21,'#fffad7',3)
+ end();end();end()
+}
+
 // Playback uses authored pose time. Defensive windows and AI use fight time.
 const agility=1.3,dodgeCooldown=.793/agility
 let tension=0,crimson=0,night=0,previousTip='',lostAt=0
@@ -2101,8 +2103,8 @@ function reset(title=false){
  stats={launches:0,falls:0,parries:0,hits:0,damage:0,breaks:0,interrupts:0,dodges:0,healed:0,moves:moves.map(()=>0)}
  clearPigment();waves=[];swatches=[];strain=0;tip='';guide=false;beat=musicTime=0
  function actor(x,hp,face,pose){return{x,y:724,face,hp,max:hp,trail:hp,state:'idle',t:0,dur:1,pose:pose.slice(),walk:0,gait:0,air:0,vx:0,lit:0}}
- hero={look:1,...actor(title?274:402,100,1,[...ready,58]),bloom:0,healStart:0,runSpeed:0,depthSpeed:0,turn:0,braking:0,tether:0,drag:0,energy:100,rest:0,last:'',inv:0,link:-1,combo:0,chain:0,cd:0,parryCD:0}
- div={...actor(title?1371:1190,4200,-1,guard),posture:0,rest:0,miss:0,blocks:0,last:'',phase:1,count:0,seq:[],cool:1.1,recoil:0,bend:0,force:0}
+ hero={look:1,...actor(title?261:402,100,1,[...ready,58]),bloom:0,healStart:0,runSpeed:0,depthSpeed:0,turn:0,braking:0,tether:0,drag:0,energy:100,rest:0,last:'',inv:0,link:-1,combo:0,chain:0,cd:0,parryCD:0}
+ div={...actor(title?1331:1190,4200,-1,guard),posture:0,rest:0,miss:0,blocks:0,last:'',phase:1,count:0,seq:[],cool:1.1,recoil:0,bend:0,force:0}
  if(title){hero.pose=[...heroTarget(hero,tm),58];div.pose=divTarget(div,tm)}
  if(!title){attempts++;sound('bell');state(div,'roar',1.87)}
 }
@@ -2314,24 +2316,31 @@ function tipAt(p){
  const body=heroRig(p),m=body.mace,s=scale(p)
  return {x:p.x+p.face*(body.x+m.tx)*s,y:p.y+(body.y+m.ty)*s-p.air,z:m.z,age:0}
 }
+function markAt(p,tip=tipAt(p)){
+ return typeof pigmentTip==='function'?pigmentTip(p,tip):tip
+}
 function mace(dt){
  const h=hero,d=div
  swatches=swatches.filter(v=>(v.age+=dt)<.132)
  if(h.state!=='attack'&&mode!=='finish')return
  const q=mode==='finish'?mt:ratio(h),m=moves[h.style||0],k=mode==='finish'?.83:m[1]
  if(q<k-.229||q>k+.178)return
- const tip=tipAt(h)
+ const tip=tipAt(h),inkTip=markAt(h,tip)
  if(mode==='fight'&&h.style===3&&!h.settled&&q>=.664){
   h.settled=true
-  dust(tip.x,h.y,13,h.face);sound('tread')
+  dust(inkTip.x,h.y,13,h.face);sound('tread')
   shake=max(shake,3.3);gust=max(gust,.36)
  }
- swatches.push(tip)
+ swatches.push(inkTip)
  if(mode!=='fight'||!d.hp||h.hit||h.t*120+1e-6<strokes[h.style].inkTick||q>k+.112)return
  const heavy=!isLight(h.style)
  let gap=(d.x-h.x)*h.face,reach=(tip.x-h.x)*h.face,z=d.y-tip.y-d.air
  if(abs(tip.z)>.62||gap<=0||abs(d.y-h.y)>(heavy?76:61)||d.air>92||z<8||z>(d.fall&&d.fall.down>.7?184:382-max(0,d.pose[1])*.349)||gap>reach+111||gap<reach-105)return
- h.hit=true;damageDiv(m,heavy,tip)
+ h.hit=true;h.contactTime=h.t
+ // A target can enter late. Keep the registered impact drawing under the ink.
+ const landed=markAt(h)
+ swatches[swatches.length-1]=landed
+ damageDiv(m,heavy,landed)
 }
 function impact(power,stop,color='#ffdc81'){
  shake=max(shake,power);hitstop=max(hitstop,stop);flash=max(flash,power*.011);flashCol=color
@@ -2371,7 +2380,7 @@ function damageDiv(m,heavy,tip){
  else if(a==='recover'&&d.evaded)unit=16
  const n=m[4]*unit/lightPower
  if(!guarded||heavy)d.lit=.082
- d.recoil=guarded?.24:heavy?1:.52
+ d.recoil=guarded?.24:heavy?1:.52;d.recoilStart=d.recoil
  d.force=-h.face*d.face*d.recoil
  d.bend=strokes[h.style].bend*d.recoil
  // The contact slows time along the path. Never flip the head's
@@ -2475,7 +2484,7 @@ function hitPlayer(){
   d.hp=min(d.max*(4-d.phase)/3,d.hp+222);d.trail=max(d.trail,d.hp)
   ring(d.x,d.y-182,535,'#ffe2a1',.44,.57);sound('roar')
  }else if(k==='grab'){sound('snarl')}
- else{sound('claw');clawMark(d.x,d.y-145,d.face)}
+ else{sound('claw');if(!(m[7]==='parry'&&h.state==='parry'&&h.t<=.205&&h.face===-d.face))clawMark(d.x,d.y-145,d.face)}
  d.evaded=false
  if(gap>m[4]||gap<(k==='howl'?-531:slam?-67:-11)||abs(d.y-h.y)>m[5]||h.inv>0){
   if(k!=='howl'){d.miss++;d.evaded=true}
@@ -2488,9 +2497,9 @@ function hitPlayer(){
   h.catchPose=h.pose.slice();state(h,'counter',clips.rostam_parry_counter.duration);h.inv=.25;h.parryCD=0;h.energy=100;h.rest=0;strain=0;stats.parries++
   impact(perfect?10:6,perfect?.106:.066,'#ffdc81');slow=perfect?.21:.073;sound('parry')
   // Use the current grip at contact, including late interceptions.
-  const body=heroRig(h),m0=body.mace,s=scale(h)
-  const clashX=h.x+h.face*(body.x+m0.x+(m0.tx-m0.x)*.42)*s
-  const clashY=h.y+(body.y+m0.y+(m0.ty-m0.y)*.42)*s
+  const s=scale(h)/.223
+  const clashX=h.x+h.face*127*s
+  const clashY=h.y-248*s
   burst(clashX,clashY,perfect?40:24,'#ffd35e',h.face)
   ornament(clashX,clashY,perfect?153:87)
   d.pose=divTarget(d,tm)
@@ -2500,6 +2509,8 @@ function hitPlayer(){
   d.pose[j]=-(clashX-d.x)*d.face/scale(d)-d.pose[0]+32
   d.pose[j+1]=509-d.pose[1]+(clashY-d.y)/scale(d)
   d.hand=j
+  // The deflected jab drawing places the knuckles 160 units ahead.
+  d.bindShift=clamp(161-(d.x-clashX)*h.face/(scale(d)/.375),-72,68)
   d.bind=clips.deev_parried_wrist_bind.duration;d.clash=d.pose.slice();d.force=.74;h.vx=-h.face*139;d.vx=-d.face*91
   if(perfect)punch=.096
   if(!parryPosture(perfect?42:35)){
@@ -2683,12 +2694,12 @@ function tick(dt){
   h.y=decay(h.y,713,dt*5);d.y=decay(d.y,713,dt*5)
   if(mt-dt<.56&&mt>=.56){sound('heavy');sound('heave')}
   if(mt-dt<.853&&mt>=.853){
-   const point=tipAt(h)
+   const point=markAt(h)
    bleed(point.x,point.y,d.y,h.face,1.56,1);ornament(point.x,point.y,221);gust=1
    impact(16,.166);flash=.46;burst(point.x,point.y,46,'#ffd76c',h.face)
    slashMark(point.x,point.y,158,h.face);sound('crush');sound('roar')
   }
-  if(mt-dt<.962&&mt>=.962){dust(tipAt(h).x,h.y,28,h.face);sound('tread')}
+  if(mt-dt<.962&&mt>=.962){dust(markAt(h).x,h.y,28,h.face);sound('tread')}
   if(mt-dt<2.02&&mt>=2.02){shake=13;dust(d.x,d.y,47,h.face);sound('smash')}
   if(mt>3.69){change('won');sound('bell')}
  }else if(mode==='victoryFall'&&mt>1.36){change('won');sound('bell')}
@@ -2987,21 +2998,15 @@ function tickEffects(dt){
  if(div.kind==='leap'&&div.state==='strike')target=1.008
  zoom=decay(zoom,target+punch,dt*(punch>.02?18:4.7))
 }
-function scale(p){return (p===hero?(mode==='title'?.333:.223):(mode==='title'?.498:.375))*(1+(p.y-724)*.00083)}
+function scale(p){return (p===hero?(mode==='title'?.302:.223):(mode==='title'?.388:.375))*(1+(p.y-724)*.00083)}
 function actorDraw(p){
  const isHero=p===hero,s=scale(p),dir=p.face*(isHero?1:-1)
  if(p.lit>0){glow(p.x,p.y-170,154,207,isHero?'#ff352485':'#ffdc8966')}
  move(p.x,p.y-p.air,0,dir*s,s)
 
  if(p.lit>.049)c.globalAlpha=.79
- if(isHero){drawHero(p,tm);if(p.bloom>0)recoveryLeaves(p)}
- else{
-  if(p.state==='dead'&&!p.fall){
-   let fall=ease(.34,.83,ratio(p))
-   c.translate(-133*fall,0);c.rotate(-.42*fall);c.scale(1,1-.34*fall)
-  }
-  drawDiv(p,tm)
- }
+ paintFighter(p,isHero,paintedPose(p,isHero))
+ if(isHero&&p.bloom>0)recoveryLeaves(p)
  end()
 }
 function effects(){
@@ -3287,8 +3292,7 @@ function portrait(p,x,y){
  oval(0,0,55,55,dark,gold,2)
  for(let i=0;i<36;i++){c.rotate(tau/36);jewel(0,51,3.2,i%2?gold:'#56bbab')}
  oval(0,0,46,46,p===hero?'#12656f':'#7e271e',gold,2);c.clip()
- if(p===hero){sprite('plume',-12,-24,296,81,0,.24);sprite('hero',-2,-1,332,212,0,.25)}
- else sprite('head',1,2,166,187,0,.234)
+ paintPortrait(p===hero)
  end()
 }
 function bar(p){
@@ -3387,7 +3391,7 @@ function render(){
 
 function take(p){
  const copy={...p,fall:p.fall?{...p.fall}:null}
- rigCache.set(copy,p===hero?heroRig(p):deevRig(p));frames.push({p:copy,t:tm})
+ rigCache.set(copy,p===hero?heroRig(p):deevRig(p));frames.push({p:copy,t:tm,scene:mode,time:mt})
 }
 // Drive the same input buffer as a player. Keep the Div outside reach so
 // the sheet displays the whole link without pauses, interruption or travel.
@@ -3457,7 +3461,7 @@ function capture(v){
   case 'deev_recoil_impact':sec=.46;d.force=.92;d.bend=.63;d.recoil=1;break
   case 'deev_parried_wrist_bind':
    d.x=909;begin('sweep');run(contact(d)-.069);action('l')
-   for(let i=0;i<25&&!d.bind;i++)run(1/rate)
+   for(let i=0;i<25&&!(d.bind>0);i++)run(1/rate)
    break
  }
  frames=[]
@@ -3520,7 +3524,7 @@ function drawStudy(){
  c.drawImage(page,0,0)
  if(!soloMode){
   line(800,153,800,812,'#a06b35',2);jewel(800,151,10,'#9c602e');jewel(800,812,10,'#9c602e')
-  studyTitle(400,'Current game')
+  studyTitle(400,'Previous rig')
   move(isR?335:427,775,0,isR?(sheet==='stride'?.418:.329):.522)
   glow(0,0,510,43,'#472311a0')
   c.translate(0,-p.air/(isR?.223:.375))

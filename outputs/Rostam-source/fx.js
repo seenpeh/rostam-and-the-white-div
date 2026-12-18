@@ -53,21 +53,15 @@ function tickEffects(dt){
  if(div.kind==='leap'&&div.state==='strike')target=1.008
  zoom=decay(zoom,target+punch,dt*(punch>.02?18:4.7))
 }
-function scale(p){return (p===hero?(mode==='title'?.333:.223):(mode==='title'?.498:.375))*(1+(p.y-724)*.00083)}
+function scale(p){return (p===hero?(mode==='title'?.302:.223):(mode==='title'?.388:.375))*(1+(p.y-724)*.00083)}
 function actorDraw(p){
  const isHero=p===hero,s=scale(p),dir=p.face*(isHero?1:-1)
  if(p.lit>0){glow(p.x,p.y-170,154,207,isHero?'#ff352485':'#ffdc8966')}
  move(p.x,p.y-p.air,0,dir*s,s)
 
  if(p.lit>.049)c.globalAlpha=.79
- if(isHero){drawHero(p,tm);if(p.bloom>0)recoveryLeaves(p)}
- else{
-  if(p.state==='dead'&&!p.fall){
-   let fall=ease(.34,.83,ratio(p))
-   c.translate(-133*fall,0);c.rotate(-.42*fall);c.scale(1,1-.34*fall)
-  }
-  drawDiv(p,tm)
- }
+ paintFighter(p,isHero,paintedPose(p,isHero))
+ if(isHero&&p.bloom>0)recoveryLeaves(p)
  end()
 }
 function effects(){

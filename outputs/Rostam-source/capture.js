@@ -1,6 +1,6 @@
 function take(p){
  const copy={...p,fall:p.fall?{...p.fall}:null}
- rigCache.set(copy,p===hero?heroRig(p):deevRig(p));frames.push({p:copy,t:tm})
+ rigCache.set(copy,p===hero?heroRig(p):deevRig(p));frames.push({p:copy,t:tm,scene:mode,time:mt})
 }
 // Drive the same input buffer as a player. Keep the Div outside reach so
 // the sheet displays the whole link without pauses, interruption or travel.
@@ -70,7 +70,7 @@ function capture(v){
   case 'deev_recoil_impact':sec=.46;d.force=.92;d.bend=.63;d.recoil=1;break
   case 'deev_parried_wrist_bind':
    d.x=909;begin('sweep');run(contact(d)-.069);action('l')
-   for(let i=0;i<25&&!d.bind;i++)run(1/rate)
+   for(let i=0;i<25&&!(d.bind>0);i++)run(1/rate)
    break
  }
  frames=[]
