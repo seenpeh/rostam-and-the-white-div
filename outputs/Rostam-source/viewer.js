@@ -74,8 +74,7 @@ function drawView(){
  const {p,t}=frames[idx],isR=active.startsWith('rostam')
  const r=rigCache.get(p)
  tm=t
- const tall=clips[active].slot!=null||active==='rostam_finishing_slam'
- const s=(isR?(tall?.397:.548):active==='deev_attack_leaping_slam'?.57:.711)*(large?1.63:1)
+ const s=previewScale(active)*(large?1.63:1)
  c.drawImage(leaf,0,0)
  move((isR?745:900)+dx,805+dy+(large?274:0),0,s)
  glow(0,-4,505,48,'#542e1c88')

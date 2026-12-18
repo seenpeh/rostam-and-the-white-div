@@ -159,7 +159,7 @@ function pollPad(){
  prior=down;previousX=x;previousY=y
 }
 function fitCanvas(){
- const pixels=matchMedia('(pointer:coarse)').matches?clamp(Math.round(canvas.clientWidth*devicePixelRatio/16),60,80):100
+ const pixels=matchMedia('(pointer:coarse)').matches?clamp(Math.round(canvas.clientWidth*devicePixelRatio/16),60,80):clamp(Math.round(canvas.clientWidth*devicePixelRatio/16),100,128)
  if(canvas.width!==pixels*16){
   canvas.width=pixels*16;canvas.height=pixels*9;ctx.setTransform(pixels/100,0,0,pixels/100,0,0)
  }

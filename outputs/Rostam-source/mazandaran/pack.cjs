@@ -1,6 +1,6 @@
 const fs=require('fs')
 const sheets=require('./atlas.json'),tracks=require('./choreography.cjs')
-const names={I:'stride',L:'light',W:'weight',T:'strong',B:'boss',U:'lift',H:'rhammer',S:'rslash',G:'rguard',F:'rfall',C:'rcombo',P:'dpunch',D:'dspell',M:'dmove',A:'dhurt'}
+const names={"I":"stride","L":"light","W":"weight","T":"strong","H":"rhammer","S":"rslash","G":"rguard","F":"rfall","C":"rcombo","B":"divguard","M":"divwalk","P":"divpunch","J":"divhook","D":"divgrip","K":"divblock","R":"divroar","U":"divsmash","O":"divstomp","Q":"divsweep","V":"divleap","A":"divhurt","X":"divfall","N":"divkneel"}
 const files=Object.values(names).map(n=>'mazandaran/'+n+'.webp')
 function code(source,start){
  const clips=Function('const tau=2*Math.PI;'+source+';return clips')()

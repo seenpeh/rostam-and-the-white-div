@@ -5,9 +5,23 @@ function celKey(id,t,after=false){
  for(const [until,name] of strip)if(t<until)return name
  return strip[strip.length-1][1]
 }
-function exposurePose(id,t,after=false,dx=0,dy=0){
+// Rigid follow-through about the supporting foot, in stage units. Keep
+// bones, proportions and ink intact. Stop time freezes the arc as well.
+function exposurePose(id,t,after=false,dx=0,dy=0,lean=0,support=0){
  const key=celKey(id,clamp(t),after)
- return {id,key,cell:paintingsC[key],dx,dy}
+ return {id,key,cell:paintingsC[key],dx:dx+support*(1-cos(lean)),dy:dy-support*sin(lean),lean}
+}
+function watchPose(isR,title,clock){
+ const id=(isR?'rostam':'deev')+(title?'_title_guard':'_idle_guard')
+ const phase=clock/(isR?2.205:2.544)%1
+ return exposurePose(id,phase,false,0,0,(isR?-.012:.011)*sin(phase*tau))
+}
+function stridePose(id,phase,run=false){
+ const step=phase*2%1
+ // Two plants per cycle. Stride drawings 8 and 12 already contain
+ // flight, so add only a small lift between push-off and landing.
+ const push=sin(step*pi)
+ return exposurePose(id,phase,false,0,-(run?6:2)*push*push,.014*sin(phase*tau))
 }
 function strikeDrawing(p,finish=false,time=mt){
  const clip=finish?clips.rostam_finishing_slam:strokes[p.style]
@@ -18,9 +32,14 @@ function strikeDrawing(p,finish=false,time=mt){
  // Match the silhouette's plant to the forward step. Do not change the
  // simulation root or acquire a target during the swing.
  const reach=finish?90:[49,-17,85,66,98,81,24,61,101,69,42][p.style]
- const offset=after?1-ease(.17,.96,u):ease(.54,1,u)
- const leap=!finish&&p.style===10?-52*ease(.29,.81,u)*(1-ease(.81,1,u)):0
- return exposurePose(clip.id,u,after,reach*offset,after?0:leap)
+ const heavy=finish||!isLight(p.style)
+ // Load the rear leg before the drive. Peak travel comes after contact.
+ const drive=after?1-ease(.15,.94,u):ease(.39,1,u)
+ const load=after?0:ease(0,.39,u)*(1-ease(.39,.91,u))
+ const follow=after?ease(0,.16,u)*(1-ease(.16,.59,u)):0
+ const leap=!finish&&p.style===10&&!after?-52*ease(.29,.81,u)*(1-ease(.81,1,u)):0
+ const lean=(heavy?.043:.026)*(drive*.57+follow*.43-load)
+ return exposurePose(clip.id,u,after,reach*drive+(heavy?10:5)*(follow-load),leap,lean,lean>0?67:-58)
 }
 function divStrikeDrawing(d){
  const clip=casts[d.kind],hit=clip.delivery*clip.hit
@@ -28,23 +47,33 @@ function divStrikeDrawing(d){
  const after=release||!wind&&d.hit
  // The final part of the anticipation plays during delivery, including
  // phase acceleration. End the high hold before the fists descend.
- const travel=({smash:.30,leap:.54,quake:.20,guard:.13,grab:.17})[d.kind]??.21
+ const travel=({smash:.30,leap:.545,quake:.20,guard:.13,grab:.17})[d.kind]??.21
  const exit=clip.delivery-hit
- const recover=release?(d.t+exit)/(d.dur+exit):(d.t-hit)/(recoveryTime(d.kind)+exit)
- const t=after?recover:wind?ratio(d)*(1-travel):1-travel+travel*clamp(d.t/hit)
- const lunge=({jab:39,delay:37,grab:15,guard:37,smash:23,leap:24,sweep:10})[d.kind]||0
- return exposurePose(clip.id,t,after,-lunge*(after?1-ease(.11,.64,t):ease(.65,1,t)))
+ // Advance continuously through both sides of the strike/recover boundary.
+ // Chained moves have a shorter recovery. A grab and a smash switch to
+ // dedicated recovery tracks, so keep their contact cel until that switch.
+ const duration=d.gripped?clips.deev_grab_release.duration:
+  (d.seq?.length&&!unblock(d)) ? .182 : recoveryTime(d.kind)
+ const recover=release?(d.t+exit)/(d.dur+exit):(d.t-hit)/(duration+exit)
+ const t=clamp(after?recover:wind?ratio(d)*(1-travel):1-travel+travel*clamp(d.t/hit))
+ const lunge=({jab:42,delay:45,grab:15,guard:40,smash:39,leap:39,sweep:35})[d.kind]||0
+ const load=after?0:ease(.05,.54,t)*(1-ease(.55,.96,t))
+ const reach=after?1-ease(.13,.86,t):ease(.58,1,t)
+ const follow=after?ease(0,.11,t)*(1-ease(.11,.52,t)):0
+ const tilt=d.kind==='leap'?0:d.kind==='quake'?.025*load:.022*load-.027*reach-.012*follow
+ return exposurePose(clip.id,t,after,(lunge?10:0)*load-lunge*(reach+follow*.15),0,tilt,tilt>0?120:-128)
 }
 function paintedPose(p,isR,scene=mode,time=mt,clock=tm){
  const q=ratio(p),a=p.state
- if(scene==='title')return exposurePose(isR?'rostam_title_guard':'deev_title_guard',(clock/(isR?2.205:2.544))%1)
+ if(scene==='title')return watchPose(isR,true,clock)
  if(isR&&p.tether>0)return exposurePose('rostam_grab_suspended',1-p.tether/clips.rostam_grab_suspended.duration)
  if(p.fall){
   const f=p.fall,[drop,rise]=fallClips[+!isR]
   if(f.age<drop.duration||!p.hp){
    // Reach the grounded back pose on the same tick as the dust burst.
    const u=f.age<f.landing?.68*f.age/f.landing:.71+.29*(f.age-f.landing)/f.rest
-   return exposurePose(drop.id,u)
+   const air=clamp(f.age/f.landing)
+   return exposurePose(drop.id,u,false,0,0,(isR?-.089:.126)*sin(pi*air))
   }
   return exposurePose(rise.id,(f.age-drop.duration)/rise.duration)
  }
@@ -52,8 +81,14 @@ function paintedPose(p,isR,scene=mode,time=mt,clock=tm){
   if(scene==='finish')return strikeDrawing(p,true,time)
   if(scene==='transition'&&time<.88)return exposurePose('rostam_phase_brace',time/.88)
   if(a==='attack')return strikeDrawing(p)
-  if(a==='dodge')return exposurePose(dodges[p.evasion].id,q)
-  if(a==='parry')return exposurePose('rostam_parry_brace',q)
+  if(a==='dodge'){
+   const roll=p.evasion==='roll',direction=p.evasion==='skid'?-1:1
+   return exposurePose(dodges[p.evasion].id,q,false,0,roll?-9*sin(pi*q)**2:0,direction*(roll?.105:.035)*sin(q*tau))
+  }
+  if(a==='parry'){
+   const brace=ease(0,.22,q)*(1-ease(.52,.97,q))
+   return exposurePose('rostam_parry_brace',q,false,6*brace,0,.026*brace,70)
+  }
   if(a==='counter')return exposurePose('rostam_parry_counter',q,false,-15*(1-ease(.13,.4,q)))
   if(a==='hurt')return exposurePose(p.reaction?'rostam_hit_heavy_recoil':'rostam_hit_light_recoil',q)
   if(a==='dead')return exposurePose('rostam_defeat_collapse',q)
@@ -61,9 +96,9 @@ function paintedPose(p,isR,scene=mode,time=mt,clock=tm){
   if(stop>.12)return exposurePose('rostam_turn_and_stop',1-stop)
   if(p.walk>.19){
    const name=p.retreat>.42?'rostam_walk_backward':p.pace>.45?'rostam_run_forward':'rostam_walk_forward'
-   return exposurePose(name,(p.gait/tau)%1)
+   return stridePose(name,(p.gait/tau)%1,name==='rostam_run_forward')
   }
-  return exposurePose('rostam_idle_guard',(clock/2.205)%1)
+  return watchPose(true,false,clock)
  }
  if(a==='dead')return exposurePose('deev_defeat_fall',q)
  if(p.bind>0){
@@ -74,42 +109,37 @@ function paintedPose(p,isR,scene=mode,time=mt,clock=tm){
   const reaction=responses[p.reaction]
   return exposurePose(reaction.id,1-p.stagger/reaction.duration)
  }
- if(a==='roar')return exposurePose('deev_challenge_roar',q)
+ if(a==='roar'){
+  const bellow=ease(.2,.52,q)*(1-ease(.63,.94,q))
+  return exposurePose('deev_challenge_roar',q,false,0,0,.029*bellow-.017*sin(q*tau),110)
+ }
  if(a==='wind'||a==='strike')return divStrikeDrawing(p)
  if(p.recoil>.08&&a!=='stun'){
   const strength=p.recoilStart||1
   const u=clamp(Math.log(p.recoil/strength)/Math.log(.08/strength))
   return exposurePose('deev_recoil_impact',u,false,15*(p.force||0),4*(p.bend||0))
  }
- if(a==='stun')return exposurePose('deev_posture_break_stunned',q)
+ if(a==='stun')return exposurePose('deev_posture_break_stunned',q,false,0,0,-.018*sin(q*tau*3),-90)
  if(a==='open')return exposurePose('deev_guard_open',q)
  if(a==='recover'){
-  if(p.gripped)return exposurePose('deev_grab_release',q,false,26*(1-ease(0,.19,q)))
-  if(p.kind==='smash')return exposurePose('deev_attack_recovery',q)
+  if(p.gripped)return exposurePose('deev_grab_release',q,false,-15*(1-ease(0,.24,q)))
+  if(p.kind==='smash')return exposurePose('deev_attack_recovery',q,false,-39*(1-ease(.09,.64,q)),0,-.027*(1-ease(0,.6,q)),-128)
   return divStrikeDrawing(p)
  }
- if(a==='pursue')return exposurePose('deev_pursuit_stride',p.gait/tau%1)
- return exposurePose('deev_idle_guard',clock/2.544%1)
-}
-// Positions of the illuminated joints in the painted Div drawings.
-const inkCuffs={
- B3:[-137,-219],B4:[-13,-345],B5:[-200,-201],B6:[-166,-21],B7:[-145,-22],
- U3:[-90,-419],U4:[-11,-476],U5:[-207,-410],U6:[-204,-77],
- P1:[-73,-172],P2:[-78,-146],P4:[-91,-159],P5:[34,-233],P6:[21,-240],
- P9:[74,-205],P10:[102,-203],P13:[-74,-177],P14:[-135,-192]
+ if(a==='pursue')return stridePose('deev_pursuit_stride',p.gait/tau%1)
+ return watchPose(false,false,clock)
 }
 function paintFighter(p,isR,pose){
- const {key,cell,dx,dy}=pose
+ const {cell,dx,dy}=pose
  const [index,x,y,w,h,ox,oy,s,hx,hy]=cell
  const depthUnit=isR?.223:.375
- move(dx/depthUnit,dy/depthUnit,0,s/depthUnit)
+ move(dx/depthUnit,dy/depthUnit,pose.lean,s/depthUnit)
  c.drawImage(art[index],x,y,w,h,-ox,-oy,w,h)
  if(!isR&&(p.state==='wind'||p.state==='strike')){
-  const [u,v]=inkCuffs[key]||[hx,hy]
-  if(u!=null){
+  if(hx!=null){
    const heat=auraStrength(p),spark=cuffLight(p)
-   if(heat)ember(u,v,p.kind==='quake'?-.2:.18,.27/s,heat)
-   if(spark){move(u,v,0,.21/s);cuffShine(102,0,-2.87,1,spark);end()}
+   if(heat)ember(hx,hy,p.kind==='quake'?-.2:.18,.27/s,heat)
+   if(spark){move(hx,hy,0,.21/s);cuffShine(102,0,-2.87,1,spark);end()}
   }
  }
  end()
@@ -120,10 +150,20 @@ function pigmentTip(p,tip){
  const pose=strikeDrawing(p,mode==='finish')
  const {cell,dx,dy}=pose,k=scale(p)/.223
  if(cell[8]==null)return tip
- return {...tip,x:p.x+p.face*(dx+cell[8]*cell[7])*k,y:p.y-p.air+(dy+cell[9]*cell[7])*k}
+ const [x,y]=vrot(cell[8],cell[9],pose.lean)
+ return {...tip,x:p.x+p.face*(dx+x*cell[7])*k,y:p.y-p.air+(dy+y*cell[7])*k}
 }
 function paintPortrait(isR){
  const [idx]=paintingsC[isR?'I1':'B1']
  if(isR)c.drawImage(art[idx],158,29,112,112,-54,-50,104,104)
- else c.drawImage(art[idx],94,30,115,115,-47,-49,104,104)
+ else c.drawImage(art[idx],113,35,147,147,-47,-49,104,104)
+}
+
+// Fit the tallest drawing of the entire action, including airborne travel.
+// Fixed scales avoid visible zooming as the selection advances frame by frame.
+function previewScale(id){
+ if(id==='rostam_grab_suspended')return .388
+ if(id==='deev_knockdown_finisher')return .525
+ if(id.startsWith('deev'))return id==='deev_attack_leaping_slam' ? .469 : .558
+ return clips[id].slot!=null||id==='rostam_finishing_slam' ? .366 : .452
 }
