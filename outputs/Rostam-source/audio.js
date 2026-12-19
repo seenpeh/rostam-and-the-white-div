@@ -36,7 +36,9 @@ function startAudio(){
 function playSample(name,vol=1,rate=1,when=0,len=10,pan=0,bend=0){
  if(!audio||muted||!bankBuffer||!bank.samples[name])return
  let [at,dur]=bank.samples[name],t=max(when,audio.currentTime),o=audio.createBufferSource(),g=audio.createGain()
- o.buffer=bankBuffer;o.playbackRate.setValueAtTime(rate*(1+bend),t)
+ const replacement=typeof soundFiles==='undefined'?null:soundFiles.get(name)?.buffer
+ if(replacement){at=0;dur=replacement.duration}
+ o.buffer=replacement||bankBuffer;o.playbackRate.setValueAtTime(rate*(1+bend),t)
  if(bend)o.playbackRate.exponentialRampToValueAtTime(rate,t+min(.1,len*.41))
  let endTime=t+min(dur/rate,len)
  g.gain.setValueAtTime(vol,t);g.gain.setValueAtTime(vol,endTime-min(len*.24,.137,dur/rate*.2));g.gain.linearRampToValueAtTime(0,endTime)

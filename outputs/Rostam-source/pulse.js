@@ -10,7 +10,7 @@ function routeMusic(source){
 function startPulse(){
  if(!audio||mode==='title'||paused)return
  if(!track){
-  track=new Audio(pulseURL);track.loop=true
+  track=new Audio(soundtrackURL());track.loop=true
   routeMusic(audio.createMediaElementSource(track))
  }
  if(trackAttempt!==attempts){trackAttempt=attempts;track.currentTime=0;heartbeatAt=0}
@@ -69,7 +69,8 @@ function score(){
  if(muted)return
  if(darkness>.035&&now+.075>=heartbeatAt){
   const t=max(heartbeatAt,now)
-  thud(t,.87*darkness,65,.224);thud(t+.155,.56*darkness,79,.19)
+  if(soundFiles.has("heartbeat"))playSample("heartbeat",darkness,1,t,.45)
+  else {thud(t,.87*darkness,65,.224);thud(t+.155,.56*darkness,79,.19)}
   heartbeatAt=t+.45
  }
  if(mode==='fight'){

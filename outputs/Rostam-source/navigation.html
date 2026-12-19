@@ -53,7 +53,15 @@
   <label>Mute all audio<input id="muteAll" type="checkbox"></label>
   <label>Reduce shake and flashes<input id="gentle" type="checkbox"></label>
   <label>Darken edges during combat<input id="shadeEdges" type="checkbox"></label>
+  <button class="setting" data-cmd="sounds">Sound catalog <span>›</span></button>
   <button class="setting" id="screenOption" data-cmd="fullscreen">Toggle fullscreen</button>
+ </section>
+ <section id="soundLibrary" hidden>
+  <p>Replace individual layers with audio files. Changes stay in this browser.</p>
+  <div id="soundRows"></div>
+  <input type="file" hidden accept="audio/*,.m4a,.ogg,.wav,.mp3" id="soundPicker">
+  <p role="status" id="soundNote"></p>
+  <button class="setting" id="restoreSounds">Reset all sounds</button>
  </section>
  <section id="rankings">
   <p id="scope"></p>

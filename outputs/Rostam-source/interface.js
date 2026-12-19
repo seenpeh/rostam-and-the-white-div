@@ -79,10 +79,11 @@ function focusMove(by){
  if(list.length)list[idx<0?(by>0?0:list.length-1):(idx+by+list.length)%list.length].focus()
 }
 function openPanel(name){
+ if(panel==='sounds')stopPreview()
  panel=name;guide=name==='guide'
- const section={settings:'options',guide:'manual',board:'rankings',pause:'pauseMenu'}[name]
+ const section={sounds:'soundLibrary',settings:'options',guide:'manual',board:'rankings',pause:'pauseMenu'}[name]
  for(const s of sheet.querySelectorAll('section'))s.hidden=s.id!==section
- get('heading').textContent={settings:'Settings',guide:'Combat Guide',board:'Leaderboard',pause:'Paused'}[name]
+ get('heading').textContent={sounds:'Sound catalog',settings:'Settings',guide:'Combat Guide',board:'Leaderboard',pause:'Paused'}[name]
  get('back').hidden=name==='pause'
  if(name==='board')leaderboard()
  if(name==='settings')options()
@@ -90,14 +91,16 @@ function openPanel(name){
  targets()[0]?.focus()
 }
 function closePanel(){
+ if(panel==='sounds')stopPreview()
  panel='';guide=false
  if(sheet.open)sheet.close()
 }
 function command(cmd){
  startAudio()
+ if(cmd==='back'&&panel==='sounds')cmd='settings'
  if(cmd==='back'&&paused)cmd=panel==='pause'?'resume':'pause'
  switch(cmd){
- case 'board':case 'guide':case 'settings':openPanel(cmd);break
+ case 'sounds':case 'board':case 'guide':case 'settings':openPanel(cmd);break
  case 'pause':if(!paused)action('escape');if(paused)openPanel('pause');break
  case 'back':closePanel();break
  case 'resume':closePanel();if(paused)action('escape');break

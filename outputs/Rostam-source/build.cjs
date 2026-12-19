@@ -8,7 +8,7 @@ const pulse=fs.existsSync(original)?require('node:child_process').execFileSync('
 const effects=get('audio.js').split('// Original santur')[0]
 const edition=require('./mazandaran/pack.cjs')
 const source=require('./animation-pack.cjs')(true)
-const files=['init','illumination','combat-settings','@animations','rig','skeleton','limb-ink','@edition','engine','audio','pulse','pigment','fx','ui','interface','main']
+const files=['init','illumination','combat-settings','@animations','rig','skeleton','limb-ink','@edition','engine','audio','pulse','pigment','fx','ui','interface','sound-library','main']
 const code=files.map(x=>x==='@animations'?source:x==='@edition'?edition.code(source,1):x==='audio'?effects:get(x+'.js')).join('\n')
 const html=get('game.html')
  .replace('/*SHELL*/',()=>get('shell.css')).replace('<!--NAVIGATION-->',()=>get('navigation.html'))

@@ -117,3 +117,15 @@ body.playing[data-device=touch] #stage{width:min(177.7778dvh,100vw - var(--edge)
  #right{right:calc((100% - min(177.7778dvh,100% - var(--edge)*2))/4)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#options .setting,#restoreSounds{width:100%;color:var(--gold)}
+#soundLibrary{font-size:clamp(15px,2.3vh,19px)}
+#soundRows{max-height:44dvh;overflow:auto;overscroll-behavior:contain;text-align:left;padding:0 6px;scroll-padding:40px 0 6px}
+#soundRows h3{position:sticky;top:0;background:#102c40;color:var(--gold);font:15px Cinzel,serif;letter-spacing:.07em;padding:8px 0;border-bottom:1px solid #dfbc70}
+.soundRow{display:flex;align-items:center;gap:4px;border-bottom:1px solid #edc57338;padding:6px 0}
+.soundRow span{flex:1;min-width:0}
+.soundRow small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#cfbe9f;font:12px/1.6 system-ui}
+.soundRow button{border:1px solid #edc57365;padding:0 .4em;min-height:36px;font-size:16px;color:#ffe6a7}
+.soundRow button:disabled,#restoreSounds:disabled{opacity:.44;cursor:default}
+.soundRow button:hover:enabled{background:#a34025}
+#soundNote{color:#ffda96;margin:6px 0}
+@media(max-width:480px){#sheet:has(#soundLibrary:not([hidden])){padding:12px}.soundRow button{font-size:14px;padding:0 4px}}
