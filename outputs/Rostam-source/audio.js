@@ -33,14 +33,27 @@ function startAudio(){
  if(audio.state==='suspended')audio.resume()
  }catch{}
 }
+let activeVoice
 function playSample(name,vol=1,rate=1,when=0,len=10,pan=0,bend=0){
  if(!audio||muted||!bankBuffer||!bank.samples[name])return
  let [at,dur]=bank.samples[name],t=max(when,audio.currentTime),o=audio.createBufferSource(),g=audio.createGain()
  const replacement=typeof soundFiles==='undefined'?null:soundFiles.get(name)?.buffer
  if(replacement){at=0;dur=replacement.duration}
+ const vocal=typeof soundGroups!=='undefined'&&Object.hasOwn(soundGroups.Rostam,name)
+ if(vocal&&!replacement)rate*=name==='victory'?.86:.94
  o.buffer=replacement||bankBuffer;o.playbackRate.setValueAtTime(rate*(1+bend),t)
  if(bend)o.playbackRate.exponentialRampToValueAtTime(rate,t+min(.1,len*.41))
  let endTime=t+min(dur/rate,len)
+ if(vocal){
+  // Interrupt a breath or swing with a short fade on a hit.
+  if(activeVoice?.context===audio&&t<activeVoice.endTime){
+   const level=activeVoice.level
+   if(level.cancelAndHoldAtTime)level.cancelAndHoldAtTime(t)
+   else level.cancelScheduledValues(t)
+   level.linearRampToValueAtTime(0,t+.023)
+  }
+  activeVoice={context:audio,level:g.gain,endTime}
+ }
  g.gain.setValueAtTime(vol,t);g.gain.setValueAtTime(vol,endTime-min(len*.24,.137,dur/rate*.2));g.gain.linearRampToValueAtTime(0,endTime)
  o.connect(g);let out=g
  if(pan&&audio.createStereoPanner){out=audio.createStereoPanner();out.pan.value=pan;g.connect(out)}
@@ -56,7 +69,7 @@ function sound(name){
  const pitch=rand(.944,1.059)
  if(typeof pulseAccent==='function')pulseAccent(name,t,play,pitch)
  if(name==='low'){play('daf',.78,.91);play('tom',.57,.74,.087);return}
- if(name==='hurt'){play('hit',1.08,.79*pitch);play('grunt',.89,pitch);play('leather',.4,1,.063);return}
+ if(name==='hurt'){play('hit',1.08,.79*pitch);play(hero.reaction||!hero.hp?'pain':'grunt',1.05,pitch,.026);play('leather',.4,1,.063);return}
  if(name==='catchBreath'){
   // A clipped double intake and a dull cuff rattle, with no tone.
   const inflection={grab:1.061,jab:1.18,sweep:.97,delay:.86}[div.kind]
@@ -78,11 +91,15 @@ function sound(name){
  if(name==='block')play('hit',.81,pitch*.82)
  if(name==='dash'||name==='step')play('leather',name==='dash'?.46:.22,pitch,.034)
  if(name==='heave'){
-  play('breath',.365,1.63)
   const options=[['heave','drive','effort'],['bark','heave2','drive'],['effort','shout','bark'],['drive','shout','heave2']]
   name=mode==='finish'?'shout':options[hero.style>=8?[1,3,2][hero.style-8]:hero.style-3][exertion++%3]
  }
- if(name==='exert')name=hero.style%2?'exert2':'exert'
+ if(name==='exert'){
+  const key=hero.style%2?'exert2':'exert'
+  // Vary the back half of the light chain unless the player provided a take.
+  const alt=hero.style===2?'grunt':hero.style===7?'drive':key
+  name=soundFiles.has(key)||soundFiles.has(alt)?key:alt
+ }
  let volume=({step:.39,tread:.63,breath:.29,gasp:.47,huff:.36,exert:.63,exert2:.59,heave:.76,heave2:.76,shout:.81,bark:.69,effort:.73,drive:.72,leather:.245,swish:.59,heavy:.88,parry:1.13,roar:.91,growl:.62,drag:.52,claw:.67,snarl:.67,painDiv:.71,crush:1.11,smash:1.09,bell:.401,stompRoar:1.03})[name]??.78
  if(typeof pulseAccent==='function'&&div.state==='stun'&&(name==='crush'||name==='hit'))volume*=1.42
  play(name,volume*rand(.945,1.045),name==='bell'?1:pitch)

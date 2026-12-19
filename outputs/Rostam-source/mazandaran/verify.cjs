@@ -42,12 +42,26 @@ for(const [id,sides] of Object.entries(exposureC)){
 for(const clip of Object.values(clips)){
  capture(clip)
  const keys=new Set(),sampled=[]
- let hit=false,brush=false
+ let hit=false,brush=false,smears=0,lead=0
  for(const {p,t,time,scene} of frames){
   const heroSide=clip.id.startsWith('rostam')
   const f=paintedPose(p,heroSide,scene,time,t)
   seen.add(f.id)
-  if(clip.kind)sampled.push(f.key)
+  if(clip.kind){
+   sampled.push(f.key)
+   if(p.dolly&&!lead)lead=contact(p)
+   if(!hit&&p.hit)assert.equal(p.dolly,1,clip.id+' missed dolly peak')
+   if(p.hands){
+    assert.equal(p.hands.key,f.key)
+    for(const i of [0,4]){
+     const {x,y,u,v,drag}=p.hands[i]
+     assert(Number.isFinite(x+y+u+v),f.key+' invalid palm')
+     if(!drag)continue
+     assert(drag.length<=132&&Number.isFinite(drag.angle)&&drag.life<.13)
+     if(p.paintTime-drag.born<drag.life)smears|=1<<(i/4)
+    }
+   }
+  }
   if(clip.slot===1&&f.key.startsWith('E'))rise.add(f.key)
   if(clip.kind&&(auraStrength(p)||cuffLight(p))){
    const pins=wristPins[f.key]||f.cell.slice(8)
@@ -97,6 +111,8 @@ for(const clip of Object.values(clips)){
   samples++
  }
  if(clip.kind){
+  assert(lead>.24&&lead<=.25,clip.id+' wrong cue lead '+lead)
+  assert.equal(smears,3,clip.id+' not tracking both hands')
   // Every midpoint in the standard viewer must survive sampling at 60 Hz.
   const everyOtherTick=sampled.filter((_,i)=>i%2===0)
   const changes=everyOtherTick.filter((k,i)=>k!==everyOtherTick[i-1])
@@ -109,6 +125,12 @@ for(const clip of Object.values(clips)){
   assert(brush,clip.id+' no brush marks')
  assert(keys.size>=2,clip.id+' missing motion')
 }
+reset();action('enter');begin('delay')
+div.dolly=.6;state(div,'open')
+advanceDolly(div,1/rate)
+assert(div.dolly>0&&div.dolly<.6,'interrupted attack snaps camera')
+for(let i=0;i<35;i++)advanceDolly(div,1/rate)
+assert.equal(div.dolly,0)
 assert.equal(rise.size,8,'missing rising strike drawings')
 assert(worst>=20,'Viewer clips '+topID+' with headroom '+worst)
 assert.deepEqual([...seen].sort(),Object.keys(clips).sort())

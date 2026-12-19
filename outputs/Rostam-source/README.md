@@ -61,7 +61,7 @@ The game uses the illustrated landscape and full-body character drawings generat
 
 The viewer's **Joints** and **Rig only** modes retain the earlier articulated artwork for comparison. The diagnostic assets in [legacy-parts.js](legacy-parts.js), [skin.js](skin.js) and [render-fighters.js](render-fighters.js) stay out of the game build. [PILOT.md](PILOT.md) records the first three-frame experiment.
 
-The supplied **The Persian Pulse.m4a** is transcoded to MP3 and embedded in the offline game. [pulse.js](pulse.js) handles playback, filtering, heartbeat and layered impact sounds. [audio.js](audio.js) supplies the shared effects. To regenerate the synthesized effects bank, run `node compose.cjs` with FFmpeg and libmp3lame available, then rebuild the HTML. No audio tools are needed for play.
+The supplied **The Persian Pulse.m4a** is transcoded to MP3 and embedded in the offline game. [pulse.js](pulse.js) handles playback, filtering, heartbeat and layered impact sounds. [audio.js](audio.js) supplies the shared effects. To regenerate the effects bank, run `node compose.cjs` with FFmpeg and libmp3lame available, then rebuild the HTML. No audio tools are needed for play.
 
 ## Verification
 
@@ -79,3 +79,7 @@ The optional `sh record.sh` captures an 18-second demonstration using Chrome, Pl
 Open Settings → Sound catalog on the title screen or while paused. Play previews one layer. Replace accepts a local audio file such as MP3 or WAV. The Persian Pulse loops during combat. Use short, trimmed effects because the game layers and varies their pitch, and some cues only play a brief excerpt. The Phase III heartbeat repeats every 450 ms. Some instrument samples are available for preview even though the current score is a single recording.
 
 Reset restores one original. Reset all sounds asks for confirmation before removing all replacements. Files stay in this browser’s IndexedDB on this site. They do not upload or travel with the HTML file. Run `node sound-check.cjs` with Playwright and Chrome to check file selection, persistence, resets and narrow-screen layout.
+
+### Rostam's voice
+
+The `voices/` directory contains CC0 Freesound recordings. [Good Guy Grunts by CalGre](https://freesound.org/people/CalGre/sounds/467132/) supplies the swing, effort, breathing, grunt and victory takes. [Grunts_Various Male by SnowFightStudios](https://freesound.org/people/SnowFightStudios/sounds/643670/) supplies the short cry and pain reaction. [Heavy Breathing by Under7dude](https://freesound.org/people/Under7dude/sounds/163383/) supplies the exhaustion breath. Edit the start and end seconds in the `takes` table in `compose.cjs` to change the cuts. The build filters, levels and packs the clips into the local bank.

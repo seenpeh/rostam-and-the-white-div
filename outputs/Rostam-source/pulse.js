@@ -36,8 +36,6 @@ function pulseAccent(name,t,play,pitch){
   }
  }
  if(name==='hurt'){
-  play('pain',1.31,pitch*.95,.043)
-  play('bark',.43,pitch*.83,.012)
   thud(t,.64,71,.27)
  }else if(name==='parry'){
   play('parry',.84,pitch*1.22);play('block',.61,1.27,.021)

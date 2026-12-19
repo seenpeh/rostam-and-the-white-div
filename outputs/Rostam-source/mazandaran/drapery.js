@@ -33,6 +33,7 @@ function advancePainting(p,isR,dt){
   }
  }
  recordBrush(p,pose,isR,face)
+ if(!isR)recordHands(p,pose,face)
 }
 
 // Extrude a tapered ribbon through a 3D centerline. Adjacent spans share

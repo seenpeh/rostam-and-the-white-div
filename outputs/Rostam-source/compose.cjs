@@ -46,39 +46,55 @@ for(let [type,f,len] of [['ney',440,3.8],['bow',293.66,3.64],['korna',146.83,3.1
   return a*(sin(phase)+.253*sin(2*phase+.76)+.156*sin(3*phase)+.05*sin(5*phase))+.47*(jet(white())*.65+reed(white()))*(1-p)*clamp(t*36)
  })
 }
-// Vocal tract formants, subharmonic vibration, unvoiced onset and aspirated tail.
+// Trim the CC0 performances offline. Keep the standard sample envelope,
+// peak leveling and inter-sample silence, with no runtime file requests.
+const takes={
+ exert:['CalGre',.60,1.04],exert2:['CalGre',1.34,1.76],
+ drive:['CalGre',1.93,2.42],shout:['CalGre',2.65,3.56],
+ grunt:['CalGre',3.84,4.25],breath:['CalGre',5.07,5.85],
+ heave:['CalGre',5.92,6.59],heave2:['CalGre',7.21,7.98],
+ effort:['CalGre',8.11,9.04],victory:['CalGre',2.62,3.67],
+ pain:['SnowFightStudios',3.13,3.84],bark:['SnowFightStudios',6.775,7.125],
+ gasp:['163383',.02,.91]
+}
+for(const [name,[file,from,to]] of Object.entries(takes)){
+ const pcm=execFileSync('ffmpeg',['-loglevel','error','-ss',String(from),'-t',String(to-from),
+  '-i','voices/'+file+'.mp3','-af','highpass=f=78,lowpass=f=11000',
+  '-ac','1','-ar',String(rate),'-f','f32le','pipe:1'])
+ const frames=pcm.length/4
+ sample(name,frames/rate,(t,p,i)=>pcm.readFloatLE(i*4)*clamp(t/.005)*clamp((1-p)*frames/1100))
+}
+// The Div's original vocal tract synthesis. Keep the noise seeds for the
+// snarl and huff fixed so replacing Rostam preserves the rest of the bank.
 for(const [name,dur,f0,end,mass,cry] of [
- ['stompRoar',1.34,31,52,.52,1.9],['gasp',.72,98,61,1,.16],['shout',.607,115,91,.99,1.23],['drive',.362,112,65,.97,.71],['bark',.396,172,89,1.09,.77],['effort',.489,86,123,1.03,1.29],['exert',.25,118,74,1,.74],['exert2',.21,162,82,1,.41],['heave',.44,141,62,1,1.12],
- ['heave2',.392,116,70,.95,.46],['victory',1.07,128,137,1,1.11],['pain',.7,201,73,1,.58],
- ['grunt',.36,124,78,1,.65],['snarl',.45,60,37,.64,.88],['roar',1.84,55,32,.59,1.4],
+ ['stompRoar',1.34,31,52,.52,1.9],['snarl',.45,60,37,.64,.88],['roar',1.84,55,32,.59,1.4],
  ['growl',.86,41,29,.54,.28],['painDiv',.62,81,34,.64,.75],
- ['inhale',.56,45,90,.73,.37],['breath',.8,90,71,1,0],['huff',1.1,32,29,.6,0]
+ ['inhale',.56,45,90,.73,.37],['huff',1.1,32,29,.6,0]
 ]){
- let beast=mass<1,fs=[590,1210,2340,3290].map((v,i)=>reson((v+(i===0?180*(cry-.64):0))*mass,[118,163,218,330][i]))
- let upper=reson(beast?600:802,85),chest=reson(beast?239:604,90),growl=reson(beast?386:1091,128),edge2=reson(beast?1055:2695,207),dirt=reson(beast?3000:3375,361),palate=reson(beast?742:899,213),mouth=reson(beast?385:469,128),ridge=reson(beast?1609:2442,350),woosh=reson(beast?293:610,341),swell=0, rasp=0,phase=0,jitter=0,bass=reson(beast?86:230,115),air=reson(beast?415:975,511)
+ if(name==='snarl')seed=536834881
+ if(name==='huff')seed=1871085633
+ let fs=[590,1210,2340,3290].map((v,i)=>reson((v+(i===0?180*(cry-.64):0))*mass,[118,163,218,330][i]))
+ let upper=reson(600,85),chest=reson(239,90),growl=reson(386,128),edge2=reson(1055,207),dirt=reson(3000,361),palate=reson(742,213),mouth=reson(385,128),ridge=reson(1609,350),woosh=reson(293,341),swell=0, rasp=0,phase=0,jitter=0,bass=reson(86,115),air=reson(415,511)
  sample(name,dur,(t,p)=>{
   let curve=sin(pi*p**.72),breathing=!cry,j=white()
   jitter=jitter*.96+.04*j
   swell=.998*swell+.002*white()
-  const edge=clamp((1-p)*2),open=sin(pi*p**(name==='pain'?.5:.86))
-  phase+=(f0*(1-p)+end*p+curve*cry*(beast?19:22))*(1+.024*sin(19*t)+.18*jitter+(beast?.157*sin(11*t)+.14*sin(33*t)+2.1*swell:.105*sin(7*p)))/rate
+  const edge=clamp((1-p)*2),open=sin(pi*p**.86)
+  phase+=(f0*(1-p)+end*p+curve*cry*19)*(1+.024*sin(19*t)+.18*jitter+(.157*sin(11*t)+.14*sin(33*t)+2.1*swell))/rate
   let r=phase%1,glottis=r<.195?sin(T*r/.195):-.065*exp(-14*(r-.195))
-  glottis*=1+(beast?.57:.17)*sin(T*phase*.51)+.15*j
+  glottis*=1+.57*sin(T*phase*.51)+.15*j
   let power=clamp(p*8)*clamp((.9-p)*4)
   let grit=white()*(.37+.41*sin(phase*3.01)+.36*white())
-  let src=glottis*power*cry*(beast?.831:1.1)+(beast?.81:.46)*grit*(1.31-.56*power+.99*jitter)
+  let src=glottis*power*cry*.831+.81*grit*(1.31-.56*power+.99*jitter)
   let resonance=mouth(src)*(1-.81*open)+palate(src)*open
   let a=fs[0](src),b=fs[1](src),c=fs[2](src),d=fs[3](src)
   let raw=(a*.81+b*1.46+c*1.61+d*.63)*.91+air(j)*.27+bass(src)*.23+resonance*1.44+ridge(src)*.61
   let saliva=woosh(grit)*(.39+1.8*abs(jitter)+.52*open)
   const vowels=upper(src)*1.2*(.41+.59*open)+chest(src)*.8+growl(src)*1.39+edge2(src)*.91+dirt(src)*.5
   const harsh=sin(phase*3.04)+.47*sin(phase*7.1)
-  const shouted=vowels*1.34+raw*.33+saliva*.66
   const rasping=vowels*.46+saliva*(1.06+.13*harsh)+raw*.78
-  const throat=beast?rasping*(.73+.135*harsh+2.89*swell):shouted
+  const throat=rasping*(.73+.135*harsh+2.89*swell)
   const result=name==='stompRoar'?(.39+.61*abs(sin(p*5.2)))*(throat+2.32*bass(glottis)):throat
-  if(['bark','drive','heave2'].includes(name))return (raw*.64+saliva*1.77+vowels*.38)*sin(pi*p**.58)**1.4
-  if(name==='shout'||name==='effort')return (vowels*.87+raw*.54+saliva)*sin(pi*p**.88)**.89
   return (breathing?curve**1.4:clamp(t/.026)*clamp((1-p)*2.12)*(.28+open*.72))*result
  })
 }

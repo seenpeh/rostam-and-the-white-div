@@ -72,9 +72,14 @@ function effects(){
 }
 // Characters, foot shadows, broken earth and the painted floor all
 // share this camera. Only the distant cliffs and trees use parallax.
-function floorPass(pan){
+function floorPass(pan,rim){
  move(pan,0)
- c.drawImage(ground,-19,595,1638,262)
+ if(rim){
+  // In the black phase the feathered horizon is the only visible
+  // backdrop. Keep the arena and every point underfoot stationary.
+  c.drawImage(ground,0,0,1638,40,-19,595+rim,1638,40-rim)
+  c.drawImage(ground,0,40,1638,222,-19,635,1638,222)
+ }else c.drawImage(ground,-19,595,1638,262)
  scarLayer();earthMarks()
  end()
 }
@@ -86,16 +91,18 @@ function renderWorld(){
  let sx=rand(-amplitude,amplitude),sy=rand(-amplitude,amplitude)
  let pivot=mode==='intro'?643:mode==='finish'||mode==='won'?690:mode==='death'||mode==='lost'?633:537
  move(800+sx,pivot+sy,0,z,z);c.translate(-800,-pivot)
- const blackout=smooth(night)
+ const blackout=smooth(night),pull=.02*smooth(div.dolly||0)*(comfort.gentle?.35:1)
  if(blackout<1){
   const offset=sin(weatherTime*.32)*2
+  move(800,540,0,1-pull);c.translate(-800,-540)
   c.drawImage(scenery,-19+pan*.24+offset,-15,1638,872)
   c.drawImage(arch,-19+pan*.275+offset*.15,-15,1638,872)
   foliage(pan)
+  end()
  }
  // Only the distant painting disappears. The floor has its own feathered horizon.
  if(blackout){c.globalAlpha=blackout;box(-60,-50,1720,960,'#000');c.globalAlpha=1}
- floorPass(pan)
+ floorPass(pan,blackout*pull*230)
  const shade=grad(0,0,0,787,'#03152c24','#10274a41','#08193b36','#24132108')
  c.globalAlpha=1-blackout;box(-41,0,1720,595,shade)
  c.globalAlpha=1;box(-41,595,1720,261,shade)

@@ -10,19 +10,21 @@ files.push(...intervals.files.map(name=>'mazandaran/'+name),'mazandaran/portrait
 const faces=require('./faces.json')
 function code(source,start){
  const clips=Function('const tau=2*Math.PI;'+source+';return clips')()
- const cells={},anchors={},timelines={}
+ const cells={},anchors={},timelines={},arms={},joints=require('./joints.json')
  for(const [i,[prefix,name]] of Object.entries(Object.entries(names))){
   sheets[name].forEach((cell,j)=>{
    const key=prefix+(j+1)
    cells[key]=[start+Number(i),...cell]
    if(!pins[key]||pins[key].length!==4)throw Error('Missing crest and belt pins '+key)
+   if(joints[key])arms[key]=joints[key].slice(4,12).map((v,n)=>Math.round(v/.35-cell[4+n%2]))
    anchors[key]=pins[key].map((v,n)=>Math.round((v-cell[4+n%2])*cell[6]))
   })
  }
  const wristPins={...require('./wrists.json')}
- for(const [key,[[sheet,...cell],pins,cuffs]] of Object.entries(intervals.poses)){
+ for(const [key,[[sheet,...cell],pins,cuffs,hands]] of Object.entries(intervals.poses)){
   cells[key]=[start+intervalStart+sheet,...cell]
   anchors[key]=pins
+  arms[key]=hands
   if(cuffs.length)wristPins[key]=cuffs
  }
  for(const clip of Object.values(clips)){
@@ -50,6 +52,6 @@ function code(source,start){
    return [[(from+end)/2,key],[end,between]]
   })):sides
  }
- return 'const portraitIndex='+(start+files.length-1)+', wristPins='+JSON.stringify(wristPins)+', facePins='+JSON.stringify(faces)+', paintingsC='+JSON.stringify(cells)+', anchorsC='+JSON.stringify(anchors)+', exposureC='+JSON.stringify(timelines)+'\n'+['playback','details','drapery','brush'].map(file=>fs.readFileSync('mazandaran/'+file+'.js','utf8')).join('\n')
+ return 'const portraitIndex='+(start+files.length-1)+', armPins='+JSON.stringify(arms)+', wristPins='+JSON.stringify(wristPins)+', facePins='+JSON.stringify(faces)+', paintingsC='+JSON.stringify(cells)+', anchorsC='+JSON.stringify(anchors)+', exposureC='+JSON.stringify(timelines)+'\n'+['playback','details','drapery','brush'].map(file=>fs.readFileSync('mazandaran/'+file+'.js','utf8')).join('\n')
 }
 module.exports={code,files,names}

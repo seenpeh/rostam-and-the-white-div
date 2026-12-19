@@ -182,18 +182,19 @@ async function bake(id,keys){
  const tip=a.tx==null?[]:project([a.tx,a.ty],true)
  const root=project(anchors[a.key],false).map((x,i)=>round(x*a.s))
  const cuffs=wrists[a.key]?project(wrists[a.key],true):tip
+ const hands=project(joints[a.key].slice(4,12).map(v=>v/.35),false)
  const width=r-l+1,height=oy+5
  const input=await sharp(data,{raw:{width:w,height:h,channels:4}}).extract({left:l,top:t,width,height}).png().toBuffer()
- return {id,input,width,height,root,cuffs,cell:[width,height,ox,oy,a.s,...tip]}
+ return {id,input,width,height,root,cuffs,hands,cell:[width,height,ox,oy,a.s,...tip]}
 }
 async function build(){
  const result={files:[],poses:{}},all=[...pairs]
  for(let start=0;start<all.length;start+=9){
   const cells=await Promise.all(all.slice(start,start+9).map(([id,keys])=>bake(id,keys)))
   const width=max(...cells.map(c=>c.width))+8,height=max(...cells.map(c=>c.height))+8
-  const layers=cells.map(({id,input,cell,root,cuffs},i)=>{
+  const layers=cells.map(({id,input,cell,root,cuffs,hands},i)=>{
    const left=4+i%3*width,top=4+Math.floor(i/3)*height
-   result.poses[id]=[[result.files.length,left,top,...cell],root,cuffs]
+   result.poses[id]=[[result.files.length,left,top,...cell],root,cuffs,hands]
    return {input,left,top}
   })
   const file='interval'+(result.files.length+1)+'.webp'

@@ -167,8 +167,10 @@ function paintFighter(p,isR,pose){
  const now=p.paintTime??weatherTime
  const spine=paintBrush(p,isR,now)
  c.save();c.translate(dx,dy);c.rotate(pose.lean)
+ if(!isR)paintHands(p,pose,now)
  looseEnds(p,pose,isR,now)
  interpolateCel(pose)
+ if(!isR)paintHands(p,pose,now,true)
  if(!isR&&(p.state==='wind'||p.state==='strike')){
   c.scale(s,s)
   wristLight(p,pose)

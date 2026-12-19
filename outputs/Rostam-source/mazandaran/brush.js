@@ -135,3 +135,84 @@ function paintBrush(p,isR,now,front=false,spine=null){
  c.restore()
  return spine
 }
+
+// Both hands can travel in opposite directions. Track each palm separately
+// in unmirrored stage space, including the motion of the root through the air.
+function recordHands(p,pose,face){
+ const pins=armPins[pose.key],last=p.hands
+ if(!pins||!['wind','strike','recover'].includes(p.state)){
+  p.hands=null
+  return
+ }
+ const s=pose.cell[7]
+ const same=last&&last.kind===p.kind&&last.face===face
+ const hands={key:pose.key,face,kind:p.kind}
+ for(const i of [0,4]){
+  const ex=pins[i+2]-pins[i],ey=pins[i+3]-pins[i+1]
+  const reach=26/max(32,hypot(ex,ey)*s)
+  const u=(pins[i+2]+ex*reach)*s,v=(pins[i+3]+ey*reach)*s
+  const [rx,ry]=vrot(u,v,pose.lean)
+  const x=rx+pose.dx+face*p.x,y=ry+pose.dy+p.y-p.air
+  const prev=same&&last[i]
+  let drag=prev?.drag
+  if(prev&&last.key!==pose.key){
+   const dx=prev.x-x,dy=prev.y-y,d=hypot(dx,dy)
+   // Carry the tail across short in-betweens but release it on a reversal.
+   const age=drag?(weatherTime-drag.born)/drag.life:1
+   const carry=age<1?(1-age)*drag.length*.65*max(0,cos(drag.angle-atan2(dy,dx))):0
+   const length=min(132,d+carry)
+   drag=d>6&&length>14?{angle:atan2(dy,dx),length,born:weatherTime,life:.073+.048*clamp(length/110)}:null
+  }
+  hands[i]={x,y,u,v,drag}
+ }
+ p.hands=hands
+}
+
+// Pull a tapered strip of the actual painted knuckles and bracelet back
+// along the last displacement. A clean full cel always covers the leading
+// edge. Retract on the effects clock even while the impact pose is held.
+function paintHands(p,pose,now,front=false){
+ if(!p.hands||p.hands.key!==pose.key||p.hands.face!==-p.face)return
+ const [idx,x,y,w,h,ox,oy,s]=pose.cell
+ for(const i of [0,4]){
+  if(front&&i===0)continue
+  const {u,v,drag}=p.hands[i]
+  if(!drag)continue
+  const age=(now-drag.born)/drag.life
+  if(age<0||age>=1)continue
+  const len=drag.length*(1-smooth(age))
+  if(len<9)continue
+  const alpha=ease(14,63,drag.length)*(1-age)**.85*(comfort.gentle?.5:1)
+  const a=drag.angle-pose.lean
+  move(u,v,a)
+  c.globalAlpha*=alpha*(front?.33:.9)
+  const bend=(i?1:-1)*len*.115
+  if(front){
+   // The near fist can cross the chest. Leave the fist and cuff themselves crisp.
+   if(len<47){end();continue}
+   c.beginPath();c.rect(31,-33,len,66);c.clip()
+  }
+  // Uneven, split bristle tips in the same ivory and umber as the fur.
+  for(let k=-1;k<=1;k++){
+   const tail=len*(k===0?1.06:k<0?.82:.69),off=k*16
+   c.beginPath();c.moveTo(0,off-16)
+   c.quadraticCurveTo(tail*.52,off+bend-9,tail,off+bend)
+   c.quadraticCurveTo(tail*.59,off+bend+3,0,off+15)
+   paint(k?'#ceaf92b0':'#efe0c8d9','#55364490',1.2)
+  }
+  c.save()
+  c.beginPath();c.moveTo(-5,-32)
+  c.quadraticCurveTo(.6*len,bend-23,len,bend)
+  c.quadraticCurveTo(.7*len,bend+18,-5,33)
+  c.clip()
+  c.scale(1+len/46,1);c.rotate(-a)
+  c.globalAlpha*=.62
+  c.drawImage(art[idx],x,y,w,h,-ox*s-u,-oy*s-v,w*s,h*s)
+  c.restore()
+  c.beginPath();c.moveTo(0,-21)
+  c.quadraticCurveTo(len*.47,bend-25,len*.93,bend-17)
+  c.quadraticCurveTo(len*.38,bend-20,0,-16)
+  paint('#ffdf96')
+  end()
+ }
+}

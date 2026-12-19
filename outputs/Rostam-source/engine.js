@@ -458,6 +458,13 @@ function contact(d){
  return d.state==='wind'?d.dur-d.t+t:t-d.t
 }
 
+// Use the resolver's clock so feints, chained jabs and leaps all give
+// the same quarter second of warning. Unwind from any interrupted pose.
+function advanceDolly(d,dt){
+ const winding=mode==='fight'&&!d.hit&&(d.state==='wind'||d.state==='strike')
+ d.dolly=winding?clamp(1-contact(d)/.25):max(0,(d.dolly||0)-dt/.28)
+}
+
 function begin(kind,chain=false){
  const d=div,h=hero,m=moveset[kind]
  d.kind=kind;d.intake=false;d.face=sign(h.x-d.x)||d.face
@@ -601,6 +608,7 @@ function tick(dt){
   h.drag=max(0,h.drag-dt)
  }
  d.bind=(d.bind||0)-dt
+ advanceDolly(d,dt)
  if(mode==='fight'){
   player(dt);waveStep(dt);if(mode==='fight')boss(dt)
  }else if(mode==='intro'||mode==='transition'){
