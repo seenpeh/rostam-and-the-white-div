@@ -1,5 +1,8 @@
 // Playback uses authored pose time. Defensive windows and AI use fight time.
 const agility=1.3,dodgeCooldown=.793/agility
+// Only the last health segment grows. Damage can carry through both gates.
+const phaseHP=1400
+const phaseGate=d=>d.phase===3?0:d.max-d.phase*phaseHP
 let tension=0,crimson=0,night=0,previousTip='',lostAt=0
 const lossAge=()=>(performance.now()-lostAt)/1000
 const retryDelay=10
@@ -16,7 +19,7 @@ function reset(title=false){
  clearPigment();waves=[];strain=0;tip='';guide=false;beat=musicTime=0
  function actor(x,hp,face,pose){return{x,y:724,face,hp,max:hp,trail:hp,state:'idle',t:0,dur:1,pose:pose.slice(),walk:0,gait:0,air:0,vx:0,lit:0}}
  hero={look:1,...actor(title?261:402,100,1,[...ready,58]),bloom:0,healStart:0,runSpeed:0,depthSpeed:0,turn:0,braking:0,tether:0,drag:0,energy:100,rest:0,last:'',inv:0,link:-1,combo:0,chain:0,cd:0,parryCD:0}
- div={...actor(title?1331:1190,4200,-1,guard),posture:0,rest:0,miss:0,blocks:0,last:'',phase:1,count:0,seq:[],cool:1.1,recoil:0,bend:0,force:0}
+ div={...actor(title?1331:1190,3*phaseHP+combatSettings.phase3ExtraHP,-1,guard),posture:0,rest:0,miss:0,blocks:0,last:'',phase:1,count:0,seq:[],cool:1.1,recoil:0,bend:0,force:0}
  if(title){hero.pose=[...heroTarget(hero,tm),58];div.pose=divTarget(div,tm)}
  if(!title){attempts++;sound('bell');state(div,'roar',1.87)}
 }
@@ -328,7 +331,7 @@ function damageDiv(m,heavy,tip){
   topple(d,h.face)
   if(h.style===9)h.pursuit=d.fall
  }
- if(d.hp>d.max*(3-d.phase)/3||broken&&d.hp>0)return
+ if(d.hp>phaseGate(d)||broken&&d.hp>0)return
  if(d.fall){
   d.pending=true;d.seq=[];waves=[]
   return
@@ -356,11 +359,11 @@ function lossTip(kind){
  const specific={
   reflect:['Crossed wrists turn your own blow against you. Hold the mace.','Wait for the crossed arms to open, then dodge the crush.'],
   guard:['Dodge the thrust as the Div uncrosses his wrists.','Wait out the crossed guard. Your strike will rebound.'],
-  grab:['Parry the reaching hand, then brace for a short jab.','A grab can be parried. Watch the glint on his cuff.'],
+  grab:['Parry the reaching hand, then brace for a short jab.','A grab can be parried. Watch the white glow on his cuff.'],
   jab:['After a grab, expect a short jab. Save your next parry.','Watch for the cuff to flash before the jab lands.'],
   howl:['Strike as the Div draws breath to stop his healing roar.','Stay close enough to interrupt the healing roar with a light blow.'],
-  delay:['Wait through the feint. Parry when the cuff glints.','Listen for the sharp breath just before the delayed strike.'],
-  sweep:['Parry as the sweeping arm comes forward.','The flash on his cuff marks the end of the wind-up.']
+  delay:['Wait through the feint. Parry when the cuff turns white.','Listen for the sharp breath just before the delayed strike.'],
+  sweep:['Parry as the sweeping arm comes forward.','The white glow on his cuff marks the end of the wind-up.']
  }
  const choices=specific[kind]||(['quake','wave'].includes(kind)?
   ['Dodge through the wave as it reaches your feet.','Watch the raised foot. Evade the stomp instead of parrying.']:
@@ -395,7 +398,7 @@ function hitPlayer(){
   if(k==='quake')waves.push({x,y,r:0,hit:gap>=-67&&gap<m[4]&&abs(d.y-h.y)<=m[5]})
  }else if(k==='howl'){
   d.posture=max(0,d.posture-24);d.rest=0
-  d.hp=min(d.max*(4-d.phase)/3,d.hp+222);d.trail=max(d.trail,d.hp)
+  d.hp=min(d.max-(d.phase-1)*phaseHP,d.hp+222);d.trail=max(d.trail,d.hp)
   ring(d.x,d.y-182,535,'#ffe2a1',.44,.57);sound('roar')
  }else if(k==='grab'){sound('snarl')}
  else sound('claw')
@@ -542,7 +545,7 @@ function boss(dt){
  }else if(q>=1){
   if(a==='stun'){
    d.posture=0
-   if(d.hp<=d.max*(3-d.phase)/3){
+   if(d.hp<=phaseGate(d)){
     if(d.fall){state(d,'rise',1);d.pending=true}else resolvePhase()
     return
    }
@@ -579,7 +582,7 @@ function tick(dt){
  slow-=dt;if(slow>0)dt*=.44
  mt+=dt;tm+=dt
  // Follow the furthest health threshold reached, smoothing even a fivefold hit.
- const progress=clamp((1-div.hp/div.max)*1.5)
+ const progress=clamp((div.max-div.hp)/(2*phaseHP))
  const target=div.hp?max(tension,smooth(progress)):0
  tension=decay(tension,target,dt*1.45)
  crimson=clamp(crimson+dt*(div.hp&&div.phase>=2?1/2:-1/2.5))

@@ -22,8 +22,8 @@ ranks=ranks.filter(r=>r&&[r.damage,r.time,r.parries,r.breaks].every(Number.isFin
 function saveResult(){
  if(recorded===attempts)return
  recorded=attempts
- ranks.push({damage:div.max-div.hp,time:Math.round(elapsed*100),parries:stats.parries,breaks:stats.breaks})
- ranks.sort((a,b)=>b.damage-a.damage||a.time-b.time||b.parries-a.parries)
+ ranks.push({total:div.max,damage:div.max-div.hp,time:Math.round(elapsed*100),parries:stats.parries,breaks:stats.breaks})
+ ranks.sort((a,b)=>b.damage/(b.total||4200)-a.damage/(a.total||4200)||a.time-b.time||b.parries-a.parries)
  ranks.length=min(5,ranks.length)
  saveLocal('ranks',ranks)
 }
@@ -32,10 +32,10 @@ function leaderboard(){
  get('empty').hidden=!!ranks.length
  const body=get('scores');body.replaceChildren()
  ranks.forEach((r,i)=>{
-  const row=body.insertRow(),win=r.damage>=div.max
+  const row=body.insertRow(),total=r.total||4200,win=r.damage>=total
   const time=Math.floor(r.time/6000)+':'+(r.time/100%60).toFixed(2).padStart(5,'0')
   if(win)row.className='best'
-  for(const v of [i+1,win?'Victory':Math.floor(100*r.damage/div.max)+'% dealt',time,r.parries,r.breaks])row.insertCell().textContent=v
+  for(const v of [i+1,win?'Victory':Math.floor(100*r.damage/total)+'% dealt',time,r.parries,r.breaks])row.insertCell().textContent=v
  })
 }
 function options(){

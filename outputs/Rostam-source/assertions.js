@@ -244,8 +244,8 @@ assert(hero.energy===100&&div.state==='stun','restoration at break')
 advance(3.55);assert(div.posture===0&&div.state==='idle','meter reset')
 expose('open',1);action('j');advance(.5);assert(div.max-div.hp===22,'normal damage after stun')
 for(let lethal of [false,true]){
- beginFight();div.phase=lethal?3:1;div.hp=lethal?300:div.max*2/3+60;parryPosture(100);action('k')
- advance(1.1);assert(div.fall&&mode==='fight'&&div.hp===(lethal?0:div.max*2/3-270),'threshold impact')
+ beginFight();div.phase=lethal?3:1;div.hp=lethal?300:phaseGate(div)+60;parryPosture(100);action('k')
+ advance(1.1);assert(div.fall&&mode==='fight'&&div.hp===(lethal?0:phaseGate(div)-270),'threshold impact')
  advance(1);assert(div.fall.landed,'land before next scene')
  advance(2.12);assert(mode===(lethal?'won':'transition'),'resolution '+mode)
 }
@@ -459,7 +459,13 @@ for(let phase=1;phase<=3;phase++){
 }
 beginFight();div.seq=['jab'];begin('grab');advance(contact(div)-.05);action('l');advance(1)
 assert(stats.parries===1&&div.kind==='jab','deflected grab continues')
-beginFight();div.phase=2;advance(2.25);assert(crimson===1&&night===0,'crimson')
+beginFight()
+assert(div.max-phaseGate(div)===1400,'first health segment')
+const gate1=phaseGate(div)
+div.phase=2
+assert(gate1-phaseGate(div)===1400,'second health segment')
+assert(phaseGate(div)===1400+combatSettings.phase3ExtraHP,'final health segment')
+advance(2.25);assert(crimson===1&&night===0,'crimson')
 div.phase=3;advance(2.25);assert(night===1,'blackout')
 div.hp=0;resolvePhase();advance(3.2);assert(!night&&!crimson,'return of daylight')
 let priorTip=''

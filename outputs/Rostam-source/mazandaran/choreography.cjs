@@ -1,6 +1,6 @@
 // One track per catalog ID. The star starts the contact drawing exactly
 // at the engine's hit event. Each side of the star is timed independently.
-// A suffix :n holds a pose for n beats. Shared drawings are never blended.
+// A suffix :n holds a pose for n beats. Contact has no incoming blend.
 module.exports={
  rostam_title_guard:'G1:3 H2:2 H3 H2:2 G1:2',
  rostam_idle_guard:'I1:2 I2:2 I3:2 I2:2 I4 I1',
@@ -21,7 +21,7 @@ module.exports={
  rostam_get_up_from_back:'F8 F9:2 F17:2 G12 G9 I1',
  rostam_defeat_collapse:'F2:2 F3:2 G15 F10:2 F11:3 F12:6',
  rostam_light_shoulder_cast_01:'I1 L9 S13:2 S2:2 S3 S1 * S5:2 S6 S7:2 S8 S7 I1',
- rostam_light_reverse_sweep_02:'L1 L2:2 L3:3 L4 * L5:2 L6 L7:2 L8:2 L9',
+ rostam_light_reverse_sweep_02:'E1 E2:2 E3:3 E2 E4 * E5:2 E6:2 E7:2 E8:2 L9',
  rostam_light_horizontal_swing_03:'L9 S10:2 S9:3 S11 * S12:2 S6 S15:2 S7 I1',
  rostam_light_diagonal_swing_04:'S15 S5 S14:2 S13:3 S1 * S6:2 S15 S16:2 S7 I1',
  rostam_heavy_overhead_slam_01:'H1 W1 H2 H3 W2 C9:2 H4:3 C9 H3 H5 * H6:2 H7 H8:4 H7:2 H1 I1',

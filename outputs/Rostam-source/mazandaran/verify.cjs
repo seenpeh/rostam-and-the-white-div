@@ -8,7 +8,21 @@ let frames,actor,beat=0,musicTime=0
 const rate=120
 function sound(){}
 let samples=0,contacts=0,worst=1000,topID
-const seen=new Set()
+const seen=new Set(),rise=new Set()
+for(const [key,pin] of Object.entries(facePins)){
+ assert(paintingsC[key]&&pin.every(Number.isFinite)&&pin[2]>0&&headRects[pin[4]||0],key+' bad portrait')
+}
+for(const [id,sides] of Object.entries(exposureC)){
+ if(sides.length===2)assert.equal(exposurePose(id,0,true).mix,0,id+' blended contact')
+ for(const [side,strip] of sides.entries()){
+  for(const [i,[end,key]] of strip.entries()){
+   const next=strip[i+1]?.[1]
+   if(!next||key===next)continue
+   const frame=exposurePose(id,end,!!side)
+   assert(frame.key===next&&frame.neighbor===key&&abs(frame.mix-.5)<1e-6,id+' bad midpoint')
+  }
+ }
+}
 for(const clip of Object.values(clips)){
  capture(clip)
  const keys=new Set()
@@ -17,6 +31,14 @@ for(const clip of Object.values(clips)){
   const heroSide=clip.id.startsWith('rostam')
   const f=paintedPose(p,heroSide,scene,time,t)
   seen.add(f.id)
+  if(clip.slot===1&&f.key.startsWith('E'))rise.add(f.key)
+  if(clip.kind&&(auraStrength(p)||cuffLight(p))){
+   const pins=wristPins[f.key]||f.cell.slice(8)
+   assert(pins.length>=2,clip.id+' missing wrist pin '+f.key)
+   for(let j=0;j<pins.length;j+=2){
+    assert(abs(pins[j]+f.cell[5]-f.cell[3]/2)<f.cell[3]/2&&abs(pins[j+1]+f.cell[6]-f.cell[4]/2)<f.cell[4]/2,clip.id+' wrist outside cel '+f.key)
+   }
+  }
   assert(p.drape?.every(Number.isFinite),clip.id+' invalid cloth state')
   assert(anchorsC[f.key].every(Number.isFinite),clip.id+' missing attachment')
   for(let strip=0;strip<2;strip++){
@@ -62,6 +84,7 @@ for(const clip of Object.values(clips)){
   assert(brush,clip.id+' no brush marks')
  assert(keys.size>=2,clip.id+' missing motion')
 }
+assert.equal(rise.size,8,'missing rising strike drawings')
 assert(worst>=20,'Viewer clips '+topID+' with headroom '+worst)
 assert.deepEqual([...seen].sort(),Object.keys(clips).sort())
 console.log(seen.size+' full-body clips, '+contacts+' attack contacts, '+samples+' simulation ticks verified')

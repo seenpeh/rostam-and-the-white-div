@@ -1,8 +1,6 @@
-// Full-figure exposure sheets. Coordinates are stage pixels at the middle
-// depth. Every change of silhouette is a drawing, never a limb transform.
-// A drawing stays intact. Between poses, interpolate the motion of the
-// helmet relative to the hip around the weight-bearing foot. The modest
-// counter-rotation on entry absorbs a hard cut without blending silhouettes.
+// Interpolate the pose between exposure centers. Fit a single rigid transform
+// to the crest, sash and support foot so limbs and weapon never detach.
+// Work on either side of '*' independently. Contact has no incoming blend.
 function exposurePose(id,t,after=false,dx=0,dy=0,lean=0,support=0){
  const strip=exposureC[id][+after]
  t=clamp(t)
@@ -10,17 +8,25 @@ function exposurePose(id,t,after=false,dx=0,dy=0,lean=0,support=0){
  while(i<strip.length-1&&t>=strip[i][0])i++
  const [until,key]=strip[i],cell=paintingsC[key],from=i?strip[i-1][0]:0
  const phase=(t-from)/(until-from)
- const axis=anchorsC[key][0]-anchorsC[key][2]
- function towards(j){
-  if(!strip[j])return 0
-  const p=anchorsC[strip[j][1]]
-  return clamp((p[0]-p[2]-axis)*.0011,-.027,.027)
+ const j=phase<.5?i-1:i+1
+ const loops=/(_stride|_guard|_forward|_backward)$/.test(id)&&!id.includes('knockdown')
+ const neighbor=(strip[j]||(loops?strip.at(j<0?-1:0):null))?.[1]
+ const mix=neighbor&&neighbor!==key?smooth(abs(phase-.5)):0
+ let angle=0,slide=0,lift=0
+ if(mix){
+  const [x,y,u,v]=anchorsC[key],[a,b,e,f]=anchorsC[neighbor]
+  // Interpolated crest and belt displacements relative to a planted foot.
+  // Limit travel on deep lunges, airborne flips and changes of perspective.
+  const ax=x-support,bx=u-support
+  const turn=atan2(ax*b-y*(a-support)+bx*f-v*(e-support),
+                   ax*(a-support)+y*b+bx*(e-support)+v*f)
+  angle=clamp(turn,-.068,.068)
+  lift=clamp(((b-y)+(f-v)-(ax+bx)*angle)*.30,-6,6)
+  slide=clamp((a-x+e-u+(y+v)*angle)*.26,-10,10)
+  dx+=slide*mix;dy+=lift*mix
+  lean=clamp(lean+angle*mix,-.124,.124)
  }
- // Keep the first contact registered exactly on the ink tick.
- if(exposureC[id].length===2||id.includes('recoil')||id.includes('guard')){
-  lean+=towards(i-1)*ease(.59,0,phase)+towards(i+1)*ease(.41,1,phase)
- }
- return {id,key,cell,dx:dx+support*(1-cos(lean)),dy:dy-support*sin(lean),lean,after,t}
+ return {id,key,cell,dx:dx+support*(1-cos(lean)),dy:dy-support*sin(lean),lean,after,t,neighbor,mix,angle,slide,lift}
 }
 function watchPose(isR,title,clock){
  const id=(isR?'rostam':'deev')+(title?'_title_guard':'_idle_guard')
@@ -42,7 +48,7 @@ function strikeDrawing(p,finish=false,time=mt){
  const u=clamp(after?(age-hit)/(clip.duration-hit):age/hit)
  // Match the silhouette's plant to the forward step. Do not change the
  // simulation root or acquire a target during the swing.
- const reach=finish?90:[49,-17,85,66,98,81,24,61,101,69,42][p.style]
+ const reach=finish?90:[49,42,85,66,98,81,24,61,101,69,42][p.style]
  const heavy=finish||!isLight(p.style)
  // Load the rear leg before the drive. Peak travel comes after contact.
  const rising=!finish&&[1,4,8].includes(p.style)
@@ -56,7 +62,8 @@ function strikeDrawing(p,finish=false,time=mt){
  // Spend time coiled in the middle, cross the final poses at speed.
  // Follow-through decelerates into the settle and returns under control.
  const exposure=after?u+.36*u*(1-u)**2:u+(heavy?.07:.048)*sin(tau*u)
- const step=reach*drive+(spin?17:heavy?12:6)*follow-(heavy?11:6)*load
+ const uppercut=!finish&&p.style===1
+ const step=reach*drive+(uppercut?13:spin?17:heavy?12:6)*follow-(uppercut?14:heavy?11:6)*load
  const carry=p.paintCarry
  const join=carry&&!after&&!finish?1-ease(0,.52,u):0
  return exposurePose(clip.id,exposure,after,step+join*(carry?.dx||0),leap,
@@ -154,21 +161,17 @@ function paintedPose(p,isR,scene=mode,time=mt,clock=tm){
 }
 function paintFighter(p,isR,pose){
  const {cell,dx,dy}=pose
- const [index,x,y,w,h,ox,oy,s,hx,hy]=cell
+ const s=cell[7]
  const depthUnit=isR?.223:.375
  move(0,0,0,1/depthUnit)
  const now=p.paintTime??weatherTime
  const spine=paintBrush(p,isR,now)
  c.save();c.translate(dx,dy);c.rotate(pose.lean)
  looseEnds(p,pose,isR,now)
- c.scale(s,s)
- c.drawImage(art[index],x,y,w,h,-ox,-oy,w,h)
+ interpolateCel(pose)
  if(!isR&&(p.state==='wind'||p.state==='strike')){
-  if(hx!=null){
-   const heat=auraStrength(p),spark=cuffLight(p)
-   if(heat)ember(hx,hy,p.kind==='quake'?-.2:.18,.27/s,heat)
-   if(spark){move(hx,hy,0,.21/s);cuffShine(102,0,-2.87,1,spark);end()}
-  }
+  c.scale(s,s)
+  wristLight(p,pose)
  }
  c.restore()
  if(spine&&!isR&&['jab','delay','sweep','grab','guard'].includes(p.kind))paintBrush(p,false,now,true,spine)
@@ -185,7 +188,7 @@ function pigmentTip(p,tip){
 }
 function paintPortrait(isR){
  const [idx]=paintingsC[isR?'I1':'B1']
- if(isR)c.drawImage(art[idx],158,29,112,112,-54,-50,104,104)
+ if(isR)headStudy(2,0,5,119,0)
  else c.drawImage(art[idx],113,35,147,147,-47,-49,104,104)
 }
 

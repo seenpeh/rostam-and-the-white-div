@@ -199,4 +199,9 @@ function render(){
   }
  }
  c.drawImage(frame,0,0)
+ // A second thin vermilion glaze unifies the figures and the painted ground.
+ if(crimson&&night<1){
+  c.save();c.globalAlpha=.054*smooth(crimson)*(1-smooth(night))
+  box(0,0,W,H,'#cc221b');c.restore()
+ }
 }

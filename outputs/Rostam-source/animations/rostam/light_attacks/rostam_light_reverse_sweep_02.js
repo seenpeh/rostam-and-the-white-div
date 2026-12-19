@@ -1,7 +1,7 @@
 register({
  id:'rostam_light_reverse_sweep_02',
  duration:0.65,
- description:"Dip the head behind the far hip and roll it upward through the ribs.",
+ description:"Sink onto the rear leg, draw the mace behind the knee and drive up through the ribs into a high one-handed finish.",
  properties:"J → J · One hand · 22 base, 110 stagger · 9 stamina · Contact at 55.1%",
  slot:1, inkTick:43, contact:0.543, cost:9, step:24, bend:-0.61, push:85, angle:-0.62,
  depth:[58,23,-133,-168,-144,-74,51,196,251,230,132,84,58],
