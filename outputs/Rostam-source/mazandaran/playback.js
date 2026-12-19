@@ -1,15 +1,26 @@
 // Full-figure exposure sheets. Coordinates are stage pixels at the middle
 // depth. Every change of silhouette is a drawing, never a limb transform.
-function celKey(id,t,after=false){
- const strip=exposureC[id][+after]
- for(const [until,name] of strip)if(t<until)return name
- return strip[strip.length-1][1]
-}
-// Rigid follow-through about the supporting foot, in stage units. Keep
-// bones, proportions and ink intact. Stop time freezes the arc as well.
+// A drawing stays intact. Between poses, interpolate the motion of the
+// helmet relative to the hip around the weight-bearing foot. The modest
+// counter-rotation on entry absorbs a hard cut without blending silhouettes.
 function exposurePose(id,t,after=false,dx=0,dy=0,lean=0,support=0){
- const key=celKey(id,clamp(t),after)
- return {id,key,cell:paintingsC[key],dx:dx+support*(1-cos(lean)),dy:dy-support*sin(lean),lean}
+ const strip=exposureC[id][+after]
+ t=clamp(t)
+ let i=0
+ while(i<strip.length-1&&t>=strip[i][0])i++
+ const [until,key]=strip[i],cell=paintingsC[key],from=i?strip[i-1][0]:0
+ const phase=(t-from)/(until-from)
+ const axis=anchorsC[key][0]-anchorsC[key][2]
+ function towards(j){
+  if(!strip[j])return 0
+  const p=anchorsC[strip[j][1]]
+  return clamp((p[0]-p[2]-axis)*.0011,-.027,.027)
+ }
+ // Keep the first contact registered exactly on the ink tick.
+ if(exposureC[id].length===2||id.includes('recoil')||id.includes('guard')){
+  lean+=towards(i-1)*ease(.59,0,phase)+towards(i+1)*ease(.41,1,phase)
+ }
+ return {id,key,cell,dx:dx+support*(1-cos(lean)),dy:dy-support*sin(lean),lean,after,t}
 }
 function watchPose(isR,title,clock){
  const id=(isR?'rostam':'deev')+(title?'_title_guard':'_idle_guard')
@@ -28,18 +39,28 @@ function strikeDrawing(p,finish=false,time=mt){
  const hit=finish?.853:clip.inkTick/120
  const age=finish?time:p.hit&&p.t-p.contactTime<.024?hit:p.t
  const after=age+1e-8>=hit
- const u=after?(age-hit)/(clip.duration-hit):age/hit
+ const u=clamp(after?(age-hit)/(clip.duration-hit):age/hit)
  // Match the silhouette's plant to the forward step. Do not change the
  // simulation root or acquire a target during the swing.
  const reach=finish?90:[49,-17,85,66,98,81,24,61,101,69,42][p.style]
  const heavy=finish||!isLight(p.style)
  // Load the rear leg before the drive. Peak travel comes after contact.
- const drive=after?1-ease(.15,.94,u):ease(.39,1,u)
- const load=after?0:ease(0,.39,u)*(1-ease(.39,.91,u))
- const follow=after?ease(0,.16,u)*(1-ease(.16,.59,u)):0
- const leap=!finish&&p.style===10&&!after?-52*ease(.29,.81,u)*(1-ease(.81,1,u)):0
- const lean=(heavy?.043:.026)*(drive*.57+follow*.43-load)
- return exposurePose(clip.id,u,after,reach*drive+(heavy?10:5)*(follow-load),leap,lean,lean>0?67:-58)
+ const rising=!finish&&[1,4,8].includes(p.style)
+ const spin=!finish&&[2,5,6,9].includes(p.style)
+ const gather=heavy?.53:.43
+ const load=after?0:ease(0,gather,u)*(1-ease(gather,.94,u))
+ const drive=after?1-ease(.19,.97,u):ease(gather,1,u)
+ const follow=after?ease(0,spin?.24:.16,u)*(1-ease(.22,.74,u)):0
+ const leap=!finish&&p.style===10&&!after?-35*ease(.29,.81,u)*(1-ease(.81,1,u)):0
+ const lean=(heavy?.063:.036)*(drive*(rising?-.32:.45)+follow*(rising?-.56:.55)-load*(rising?-.58:1))
+ // Spend time coiled in the middle, cross the final poses at speed.
+ // Follow-through decelerates into the settle and returns under control.
+ const exposure=after?u+.36*u*(1-u)**2:u+(heavy?.07:.048)*sin(tau*u)
+ const step=reach*drive+(spin?17:heavy?12:6)*follow-(heavy?11:6)*load
+ const carry=p.paintCarry
+ const join=carry&&!after&&!finish?1-ease(0,.52,u):0
+ return exposurePose(clip.id,exposure,after,step+join*(carry?.dx||0),leap,
+  lean+join*(carry?.lean||0),lean>0?67:-58)
 }
 function divStrikeDrawing(d){
  const clip=casts[d.kind],hit=clip.delivery*clip.hit
@@ -60,8 +81,10 @@ function divStrikeDrawing(d){
  const load=after?0:ease(.05,.54,t)*(1-ease(.55,.96,t))
  const reach=after?1-ease(.13,.86,t):ease(.58,1,t)
  const follow=after?ease(0,.11,t)*(1-ease(.11,.52,t)):0
- const tilt=d.kind==='leap'?0:d.kind==='quake'?.025*load:.022*load-.027*reach-.012*follow
- return exposurePose(clip.id,t,after,(lunge?10:0)*load-lunge*(reach+follow*.15),0,tilt,tilt>0?120:-128)
+ const tilt=d.kind==='leap'?0:d.kind==='quake'?.032*load:.035*load-.039*reach-.018*follow
+ // End the anticipation curve exactly at takeoff, even on a faster chain.
+ const exposure=after?t+.28*t*(1-t)**2:wind?t+.04*sin(tau*ratio(d)):t-.18*travel*sin(pi*clamp(d.t/hit))
+ return exposurePose(clip.id,exposure,after,(lunge?10:0)*load-lunge*(reach+follow*.15),0,tilt,tilt>0?120:-128)
 }
 function paintedPose(p,isR,scene=mode,time=mt,clock=tm){
  const q=ratio(p),a=p.state
@@ -123,7 +146,7 @@ function paintedPose(p,isR,scene=mode,time=mt,clock=tm){
  if(a==='open')return exposurePose('deev_guard_open',q)
  if(a==='recover'){
   if(p.gripped)return exposurePose('deev_grab_release',q,false,-15*(1-ease(0,.24,q)))
-  if(p.kind==='smash')return exposurePose('deev_attack_recovery',q,false,-39*(1-ease(.09,.64,q)),0,-.027*(1-ease(0,.6,q)),-128)
+  if(p.kind==='smash')return exposurePose('deev_attack_recovery',q,false,-39*(1-ease(.09,.64,q)),0,-.039*(1-ease(0,.6,q)),-128)
   return divStrikeDrawing(p)
  }
  if(a==='pursue')return stridePose('deev_pursuit_stride',p.gait/tau%1)
@@ -133,7 +156,12 @@ function paintFighter(p,isR,pose){
  const {cell,dx,dy}=pose
  const [index,x,y,w,h,ox,oy,s,hx,hy]=cell
  const depthUnit=isR?.223:.375
- move(dx/depthUnit,dy/depthUnit,pose.lean,s/depthUnit)
+ move(0,0,0,1/depthUnit)
+ const now=p.paintTime??weatherTime
+ const spine=paintBrush(p,isR,now)
+ c.save();c.translate(dx,dy);c.rotate(pose.lean)
+ looseEnds(p,pose,isR,now)
+ c.scale(s,s)
  c.drawImage(art[index],x,y,w,h,-ox,-oy,w,h)
  if(!isR&&(p.state==='wind'||p.state==='strike')){
   if(hx!=null){
@@ -142,6 +170,8 @@ function paintFighter(p,isR,pose){
    if(spark){move(hx,hy,0,.21/s);cuffShine(102,0,-2.87,1,spark);end()}
   }
  }
+ c.restore()
+ if(spine&&!isR&&['jab','delay','sweep','grab','guard'].includes(p.kind))paintBrush(p,false,now,true,spine)
  end()
 }
 // Artwork supplies painted trails and pigment origins. Reach, depth and

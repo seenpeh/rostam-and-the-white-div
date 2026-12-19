@@ -1,11 +1,11 @@
 function take(p){
- const copy={...p,fall:p.fall?{...p.fall}:null}
+ const copy={...p,paintTime:weatherTime,drape:p.drape?.slice(),seq:p.seq?.slice(),fall:p.fall?{...p.fall}:null}
  rigCache.set(copy,p===hero?heroRig(p):deevRig(p));frames.push({p:copy,t:tm,scene:mode,time:mt})
 }
 // Drive the same input buffer as a player. Keep the Div outside reach so
 // the sheet displays the whole link without pauses, interruption or travel.
 function captureRoute(keys){
- reset();action('enter');tm=0
+ reset();action('enter');tm=weatherTime=0
  hero.x=511;div.x=1373;div.cool=30
  frames=[];let at=1
  action(keys[0])
@@ -18,7 +18,7 @@ function captureRoute(keys){
  if(frames.filter(f=>f.p.ink).length!==keys.length)throw Error('Broken preview chain '+keys)
 }
 function capture(v){
- reset();action('enter');tm=0
+ reset();action('enter');tm=weatherTime=0
  const h=hero,d=div,id=v.id,isR=id.startsWith('rostam')
  actor=isR?h:d;held={};h.x=600;d.x=1396;d.cool=40
  const pose=()=>{h.pose=[...heroTarget(h,0),58].slice(0,15);d.pose=divTarget(d,0);updateSkeleton(h,d)}

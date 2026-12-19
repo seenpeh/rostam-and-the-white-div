@@ -14,7 +14,17 @@ function paint(col,border,w=1){if(col){c.fillStyle=col;c.fill()}if(border){c.str
 function box(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
 function grad(x,y,i,j,...colors){let g=c.createLinearGradient(x,y,i,j);colors.forEach((a,n)=>g.addColorStop(n/(colors.length-1),a));return g}
 function glow(x,y,w,h,color){move(x,y,0,w,h);let g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00');box(-1,-1,2,2,g);end()}
-function path(p,col,border,lw=1){let s=new Path2D(p);if(col){c.fillStyle=col;c.fill(s)}if(border){c.strokeStyle=border;c.lineWidth=lw;c.stroke(s)}}
+// Reuse the recurring leaves, blossoms, ink curls and dust contours.
+const motifs=new Map()
+function path(p,col,border,lw=1){
+ let shape=motifs.get(p)
+ if(!shape){
+  shape=new Path2D(p)
+  if(motifs.size<192)motifs.set(p,shape)
+ }
+ if(col){c.fillStyle=col;c.fill(shape)}
+ if(border){c.strokeStyle=border;c.lineWidth=lw;c.stroke(shape)}
+}
 function curve(arr,p){
  let i=1;while(i<arr.length-1&&arr[i][0]<p)i++
  const a=arr[i-1],b=arr[i],t=clamp((p-a[0])/(b[0]-a[0]))

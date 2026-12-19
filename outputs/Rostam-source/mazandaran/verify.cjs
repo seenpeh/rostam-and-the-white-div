@@ -12,11 +12,35 @@ const seen=new Set()
 for(const clip of Object.values(clips)){
  capture(clip)
  const keys=new Set()
- let hit=false
+ let hit=false,brush=false
  for(const {p,t,time,scene} of frames){
   const heroSide=clip.id.startsWith('rostam')
   const f=paintedPose(p,heroSide,scene,time,t)
   seen.add(f.id)
+  assert(p.drape?.every(Number.isFinite),clip.id+' invalid cloth state')
+  assert(anchorsC[f.key].every(Number.isFinite),clip.id+' missing attachment')
+  for(let strip=0;strip<2;strip++){
+   const mesh=drapeMesh(p.drape,strip,0,0,1,140,8,0,0,t)
+   assert(mesh[0].x===0&&mesh[0].y===0,clip.id+' unpinned strip')
+   for(let j=1;j<mesh.length;j++){
+    const a=mesh[j-1],b=mesh[j]
+    const len=hypot(a.x-b.x,a.y-b.y)
+    const rest=140/(mesh.length-1)
+    assert(len>rest*.45&&len<rest*1.3&&Number.isFinite(b.nx+b.ny),clip.id+' torn cloth')
+   }
+  }
+  if(p.strokes?.length){
+   const mark=p.strokes.at(-1)
+   if(mark.id===clip.id&&p.paintTime-mark.born<mark.life){
+    brush=true
+    const spine=brushSpine(p.strokes,p,p.paintTime)
+    assert(spine.every(a=>Number.isFinite(a.x+a.y+a.nx+a.ny)),clip.id+' invalid brush')
+    if(p.brushTip?.id===mark.id){
+     const end=spine.at(-1)
+     assert(hypot(end.x-p.brushTip.x,end.y-p.brushTip.y)<.001,clip.id+' detached trail')
+    }
+   }
+  }
   const [,x,y,w,h,ox,oy,scale]=f.cell
   if(!heroSide){
    assert(scale<=1.10 && h>=170,clip.id+' undersized '+f.key)
@@ -34,6 +58,8 @@ for(const clip of Object.values(clips)){
   samples++
  }
  if(clip.kind||clip.slot!=null)assert(hit,clip.id+' missing contact')
+ if(clip.slot!=null||clip.kind&&clip.kind!=='howl'||clip.id==='rostam_finishing_slam')
+  assert(brush,clip.id+' no brush marks')
  assert(keys.size>=2,clip.id+' missing motion')
 }
 assert(worst>=20,'Viewer clips '+topID+' with headroom '+worst)

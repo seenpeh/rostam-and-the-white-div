@@ -133,17 +133,17 @@ function wetInk(){
  }
 }
 function foliage(pan){
- const breeze=sin(tm*1.42)+.42*sin(tm*3.28)+gust*3*sin(tm*29)
- move(-19+pan*.275+sin(tm*.32)*.3,-15,0,1638/1672,872/941)
+ const breeze=sin(weatherTime*1.42)+.42*sin(weatherTime*3.28)+gust*3*sin(weatherTime*29)
+ move(-19+pan*.275+sin(weatherTime*.32)*.3,-15,0,1638/1672,872/941)
  for(let tree of trees){
   move(tree.a,tree.b,.0063*breeze)
   c.drawImage(tree.img,tree.x-tree.a,tree.y-tree.b);end()
  }
  for(let [x,y,dir] of [[224,269,1],[90,352,-1],[311,398,1],[1414,228,-1],[1467,149,1],[1298,294,-1]]){
-  move(x,y,.05*breeze+.13*sin(tm*1.81+x),dir,1)
+  move(x,y,.05*breeze+.13*sin(weatherTime*1.81+x),dir,1)
   path('M0 0Q52 -21 71 -68M38 -23Q65 -39 98 -24M57 -42L43 -64',null,'#733828',2.4)
   for(let [a,b] of [[71,-68],[43,-64],[98,-24],[60,-46],[29,-18]]){
-   move(a,b,.31*breeze+.42*sin(tm*2+a))
+   move(a,b,.31*breeze+.42*sin(weatherTime*2+a))
    for(let i=0;i<5;i++){
     c.rotate(tau/5)
     path('M0 0C-15 -14 -1 -18 0 -14Q10 -15 0 0',x<500?'#ffe2cf':'#a8391c','#823126',.9)
@@ -152,9 +152,9 @@ function foliage(pan){
   }end()
  }
  end()
- move(-19+pan*.24+sin(tm*.32)*2,-15,0,1638/1672,872/941)
+ move(-19+pan*.24+sin(weatherTime*.32)*2,-15,0,1638/1672,872/941)
  for(let [x,y,s] of [[452,93,.8],[1008,84,1],[638,121,.5]]){
-  move(x+47*sin(tm*.115+x),y+6*cos(tm*.32+x),0,s)
+  move(x+47*sin(weatherTime*.115+x),y+6*cos(weatherTime*.32+x),0,s)
   c.globalAlpha=.75
   path('M-110 6Q-43 2 -14 -14Q0 -41 32 -25Q56 -42 76 -21Q95 -23 98 -6Q127 3 174 -5Q115 12 80 4Q55 19 23 7Q-4 15 -18 2Q-66 13 -110 6','#ffe2b5','#935841',1.6)
   path('M-52 6Q-35 4 -14 -5C-13 -29 18 -26 13 -9Q10 -3 6 -10 M21 3Q39 -17 64 -7Q85 5 103 0 M32 -23C65 -40 77 -4 54 -14Q51 -21 61 -20',null,'#b48d73',1.7)
@@ -162,7 +162,7 @@ function foliage(pan){
  }
  for(let [x,y,dir] of [[864,390,1],[794,455,-1],[856,562,1]]){
   for(let j=0;j<16;j++){
-   let p=(j*.618+tm*.85)%1
+   let p=(j*.618+weatherTime*.85)%1
    c.globalAlpha=sin(pi*p)*.59
    let a=x+(p*47-p*p*20)*dir+sin(j*5.2)*12,b=y+p*p*31+cos(j)*4
    line(a,b,a+dir*(1-p)*6,b+9*p,'#fbf5e0',1.6)
@@ -173,7 +173,7 @@ function foliage(pan){
 function grasses(pan){
  for(let i=0;i<24;i++){
   let x=(i*267)%1690+pan*1.05,y=804+sin(i*39)*29
-  move(x,y,.136*sin(tm*1.8+i)+gust*.3, .55+.32*cos(i))
+  move(x,y,.136*sin(weatherTime*1.8+i)+gust*.3, .55+.32*cos(i))
   for(let k=-2;k<=2;k++){
    move(0,0,k*.52)
    path('M0 0Q-12 -7 -7 -32Q4 -11 0 0','#657246','#383e30',1.2)

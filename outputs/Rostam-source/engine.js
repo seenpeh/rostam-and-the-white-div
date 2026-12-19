@@ -3,7 +3,8 @@ const agility=1.3,dodgeCooldown=.793/agility
 let tension=0,crimson=0,night=0,previousTip='',lostAt=0
 const lossAge=()=>(performance.now()-lostAt)/1000
 const retryDelay=10
-let waves=[],swatches=[],strain=0,tip='',guide=false
+let weatherTime=0
+let waves=[],strain=0,tip='',guide=false
 let mode='title',mt=0,tm=0,elapsed=0,paused=false,muted=false,hitstop=0,slow=0,shake=0,flash=0,flashCol='',hero,div,particles=[],rings=[],trails=[],held={},queue=null,cam=800,zoom=1,attempts=0,stats,blood=0
 const state=(p,a,dur=1)=>{p.state=a;p.t=0;p.dur=dur;p.hit=false;p.ink=false}
 const ratio=p=>clamp(p.t/p.dur)
@@ -12,7 +13,7 @@ function reset(title=false){
  tension=crimson=night=0;zoom=1;particles=[];rings=[];trails=[];queue=null;held={}
  hitstop=slow=shake=flash=blood=0
  stats={launches:0,falls:0,parries:0,hits:0,damage:0,breaks:0,interrupts:0,dodges:0,healed:0,moves:moves.map(()=>0)}
- clearPigment();waves=[];swatches=[];strain=0;tip='';guide=false;beat=musicTime=0
+ clearPigment();waves=[];strain=0;tip='';guide=false;beat=musicTime=0
  function actor(x,hp,face,pose){return{x,y:724,face,hp,max:hp,trail:hp,state:'idle',t:0,dur:1,pose:pose.slice(),walk:0,gait:0,air:0,vx:0,lit:0}}
  hero={look:1,...actor(title?261:402,100,1,[...ready,58]),bloom:0,healStart:0,runSpeed:0,depthSpeed:0,turn:0,braking:0,tether:0,drag:0,energy:100,rest:0,last:'',inv:0,link:-1,combo:0,chain:0,cd:0,parryCD:0}
  div={...actor(title?1331:1190,4200,-1,guard),posture:0,rest:0,miss:0,blocks:0,last:'',phase:1,count:0,seq:[],cool:1.1,recoil:0,bend:0,force:0}
@@ -59,7 +60,7 @@ function trackDeev(h,d,dt){
  const next=sign(d.x-h.x)||h.face
  if(next!==h.face){
   h.face=next;h.turn=1
-  if(h.state==='attack'){h.anchor=h.x;h.step=0;swatches=[]}
+  if(h.state==='attack'){h.anchor=h.x;h.step=0}
  }
  h.look=decay(h.look??next,next,dt*16)
 }
@@ -71,7 +72,7 @@ function topple(p,dir,delay=0){
  p.vx=0;p.walk=0
  if(large){
   p.launched=true;p.stagger=0;p.bind=0;p.force=p.bend=0
-  stats.launches++;punch=.108;slow=.175;impact(13,.105)
+  stats.launches++;punch=.108;slow=.175;impact(13,.1)
  }else{
   state(p,'fallen',p.fall.length+delay)
   p.inv=p.dur+.085;stats.falls++
@@ -127,7 +128,7 @@ function spend(cost,rest){
 function tryParry(){
  const h=hero
  if(h.state==='fallen'||h.state==='attack'&&!isLight(h.style)||h.parryCD>0||!spend(7,.59))return false
- unlink(h);queue=null;swatches=[]
+ unlink(h);queue=null
  h.inv=h.drag=h.runSpeed=h.depthSpeed=0
  h.face=sign(div.x-h.x)||h.face;h.entry=h.pose.slice()
  state(h,'parry',clips.rostam_parry_brace.duration);h.parryCD=.59;sound('leather')
@@ -170,6 +171,9 @@ function player(dt){
      h.entryHand=prior.arms[1].end
      h.entryFeet=prior.legs.map(l=>({x:prior.x+l.c.x,y:prior.y+l.c.y,angle:l.angle}))
      h.carry=a==='attack'&&links[h.link]?.[key]===idx
+     // Preserve the outgoing painted plant when chaining before the
+     // recovery completes. This carry never moves the collision root.
+     h.paintCarry=h.carry&&h.clothFace===facing?{dx:h.fabricX-facing*h.x,lean:h.fabricLean}:null
      h.face=facing;h.style=idx;h.combo=idx===3?1:idx===4?2:0;h.last=key
      h.link=idx;h.chain=m[0]/agility+(idx===9?.232:isLight(idx)?.332:.449)
      h.anchor=h.x;h.step=clamp((d.x-h.x)*h.face-239,0,m[3])
@@ -182,7 +186,7 @@ function player(dt){
       h.chase=h.step>66
      }
      h.entry=h.pose.slice();h.drag=0
-     state(h,'attack',m[0]);h.clock=h.prevT=0;stats.moves[idx]++;sound('leather');h.settled=false;h.swung=false;h.cried=false;swatches=[]
+     state(h,'attack',m[0]);h.clock=h.prevT=0;stats.moves[idx]++;sound('leather');h.settled=false;h.swung=false;h.cried=false
     }
     queue=null
    }
@@ -230,19 +234,17 @@ function tipAt(p){
 function markAt(p,tip=tipAt(p)){
  return typeof pigmentTip==='function'?pigmentTip(p,tip):tip
 }
-function mace(dt){
+function mace(){
  const h=hero,d=div
- swatches=swatches.filter(v=>(v.age+=dt)<.132)
  if(h.state!=='attack'&&mode!=='finish')return
  const q=mode==='finish'?mt:ratio(h),m=moves[h.style||0],k=mode==='finish'?.83:m[1]
  if(q<k-.229||q>k+.178)return
- const tip=tipAt(h),inkTip=markAt(h,tip)
+ const tip=tipAt(h)
  if(mode==='fight'&&h.style===3&&!h.settled&&q>=.664){
   h.settled=true
-  dust(inkTip.x,h.y,13,h.face);sound('tread')
+  dust(markAt(h,tip).x,h.y,13,h.face);sound('tread')
   shake=max(shake,3.3);gust=max(gust,.36)
  }
- swatches.push(inkTip)
  if(mode!=='fight'||!d.hp||h.hit||h.t*120+1e-6<strokes[h.style].inkTick||q>k+.112)return
  const heavy=!isLight(h.style)
  let gap=(d.x-h.x)*h.face,reach=(tip.x-h.x)*h.face,z=d.y-tip.y-d.air
@@ -250,11 +252,12 @@ function mace(dt){
  h.hit=true;h.contactTime=h.t
  // A target can enter late. Keep the registered impact drawing under the ink.
  const landed=markAt(h)
- swatches[swatches.length-1]=landed
  damageDiv(m,heavy,landed)
 }
+// Quantize once, rounding to the nearest 120 Hz combat tick. Overlapping
+// feedback (posture break, launch, finisher) takes the longest hold.
 function impact(power,stop,color='#ffdc81'){
- shake=max(shake,power);hitstop=max(hitstop,stop);flash=max(flash,power*.011);flashCol=color
+ shake=max(shake,power);hitstop=max(hitstop,clamp(Math.round(stop*120),4,12)/120);flash=max(flash,power*.011);flashCol=color
 }
 function parryPosture(n){
  const d=div
@@ -262,7 +265,7 @@ function parryPosture(n){
  d.posture=min(100,d.posture+n);d.rest=5.5
  if(d.posture<100)return false
  hero.energy=100;hero.rest=0;strain=0;d.launched=false;state(d,'stun',clips.deev_posture_break_stunned.duration);d.seq=[];d.miss=0;d.blocks=0;d.air=0;stats.breaks++
- sound('break');slow=.22;impact(10,.104)
+ sound('break');slow=.22;impact(10,.1)
  burst(d.x+d.face*90,d.y-174,26,'#ffcb51',-d.face);ornament(d.x,d.y-191,178);punch=.132
 
  return true
@@ -314,7 +317,7 @@ function damageDiv(m,heavy,tip){
  if((broken||open)&&heavy){ornament(x,y,111);punch=.074;gust=.62}
  burst(x,y,heavy?24:10,guarded?'#ebe2bf':'#ffcd5c',h.face)
  slashMark(x,y,heavy?88:51,h.face)
- impact(heavy?8:3,heavy?.081:.035)
+ impact(heavy?8:3,heavy?(guarded?.059:broken?.1:.082):(guarded?.033:broken?.05:.041))
  sound(guarded?'block':heavy?'crush':'hit')
  if(h.style>=8)finisherMark(h.style,x,y,h.face,guarded)
  if(!guarded&&heavy){sound('painDiv');dust(d.x,d.y,9,h.face)}
@@ -343,7 +346,7 @@ function resolvePhase(){
  }
  if(!d.hp){
   change('finish');state(d,'dead',clips.deev_defeat_fall.duration);state(h,'idle');h.face=sign(d.x-h.x);d.face=-h.face
-  hitstop=.16;slow=0;h.x0=h.x;d.x0=d.x;sound('bell');sound('victory');return
+  hitstop=.1;slow=0;h.x0=h.x;d.x0=d.x;sound('bell');sound('victory');return
  }
  d.phase++;change('transition');state(d,'roar',2.12);state(h,'idle')
  h.energy=100;h.hp=min(100,h.hp+13);h.cd=h.parryCD=0;h.face=sign(d.x-h.x);d.face=-h.face
@@ -378,7 +381,7 @@ function harm(n,dir,kind){
  h.reaction=kind==='grab'?2:n>=16?1:0
  state(h,'hurt',(h.reaction?clips.rostam_hit_heavy_recoil:clips.rostam_hit_light_recoil).duration);unlink(h);queue=null
  if(h.hp&&['smash','quake','leap','grab'].includes(kind))topple(h,dir,kind==='grab'?clips.rostam_grab_suspended.duration:0)
- impact(n>=17?11:6,.068,'#df5730');blood=.46;burst(h.x,h.y-138,13,'#df8239',dir);sound('hurt')
+ impact(n>=17?11:6,clamp(.019+n*.0035,.034,.1),'#df5730');blood=.46;burst(h.x,h.y-138,13,'#df8239',dir);sound('hurt')
  if(kind!=='howl'&&kind!=='wave')bleed(h.x,h.y-(kind==='quake'?79:139),h.y,dir,n>=17?.86:.57,1)
  if(h.hp===0){state(h,'dead',clips.rostam_defeat_collapse.duration);change('death');state(d,'roar',2.55);waves=[];slow=.39}
 }
@@ -395,7 +398,7 @@ function hitPlayer(){
   d.hp=min(d.max*(4-d.phase)/3,d.hp+222);d.trail=max(d.trail,d.hp)
   ring(d.x,d.y-182,535,'#ffe2a1',.44,.57);sound('roar')
  }else if(k==='grab'){sound('snarl')}
- else{sound('claw');if(!(m[7]==='parry'&&h.state==='parry'&&h.t<=.205&&h.face===-d.face))clawMark(d.x,d.y-145,d.face)}
+ else sound('claw')
  d.evaded=false
  if(gap>m[4]||gap<(k==='howl'?-531:slam?-67:-11)||abs(d.y-h.y)>m[5]||h.inv>0){
   if(k!=='howl'){d.miss++;d.evaded=true}
@@ -406,7 +409,7 @@ function hitPlayer(){
  if(m[7]==='parry'&&h.state==='parry'&&h.t<=.205&&h.face===-d.face){
   let perfect=h.t<.078
   h.catchPose=h.pose.slice();state(h,'counter',clips.rostam_parry_counter.duration);h.inv=.25;h.parryCD=0;h.energy=100;h.rest=0;strain=0;stats.parries++
-  impact(perfect?10:6,perfect?.106:.066,'#ffdc81');slow=perfect?.21:.073;sound('parry')
+  impact(perfect?10:6,perfect?.092:.066,'#ffdc81');slow=perfect?.21:.073;sound('parry')
   // Use the current grip at contact, including late interceptions.
   const s=scale(h)/.223
   const clashX=h.x+h.face*127*s
@@ -564,7 +567,15 @@ function advanceStrike(h,dt){
 function tick(dt){
  if(paused)return
  if(mode==='fight')elapsed+=dt
- if(hitstop>0){hitstop-=dt;return}
+ // Keep air, dust, ink and lighting on the display clock. Combat alone
+ // observes the short stop and the slower rebound that can follow it.
+ const realDt=dt
+ weatherTime+=dt
+ if(hitstop>0){
+  hitstop=hitstop<=dt+1e-8?0:hitstop-dt
+  tickEffects(realDt)
+  return
+ }
  slow-=dt;if(slow>0)dt*=.44
  mt+=dt;tm+=dt
  // Follow the furthest health threshold reached, smoothing even a fivefold hit.
@@ -607,7 +618,7 @@ function tick(dt){
   if(mt-dt<.853&&mt>=.853){
    const point=markAt(h)
    bleed(point.x,point.y,d.y,h.face,1.56,1);ornament(point.x,point.y,221);gust=1
-   impact(16,.166);flash=.46;burst(point.x,point.y,46,'#ffd76c',h.face)
+   impact(16,.1);flash=.46;burst(point.x,point.y,46,'#ffd76c',h.face)
    slashMark(point.x,point.y,158,h.face);sound('crush');sound('roar')
   }
   if(mt-dt<.962&&mt>=.962){dust(markAt(h).x,h.y,28,h.face);sound('tread')}
@@ -666,6 +677,10 @@ function tick(dt){
  clips.deev_recoil_impact.pose(dp,d)
  d.pose=d.pose.map((v,i)=>decay(v,dp[i],dt*(d.state==='strike'?79:29)))
  updateSkeleton(h,d)
- if(mode==='fight'||mode==='finish')mace(dt)
- tickEffects(dt)
+ if(mode==='fight'||mode==='finish')mace()
+ if(typeof advancePainting==='function'){
+  advancePainting(h,true,dt)
+  advancePainting(d,false,dt)
+ }
+ tickEffects(realDt)
 }

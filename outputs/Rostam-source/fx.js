@@ -6,26 +6,6 @@ function slashMark(x,y,r,face){
  const angle=mode==='finish'?1.38:strokes[hero.style].angle
  trails.push({x,y,r,face,t:0,dur:.146,angle:angle+rand(-.13,.13)})
 }
-function clawMark(x,y,face){trails.push({x,y,face,t:0,dur:.187,claw:true,kind:div.kind})}
-function ribbonsOfGold(){
- if(swatches.length<3)return
- const heavy=!isLight(hero.style)||mode==='finish'
- for(let i=1;i<swatches.length;i++){
-  let a=swatches[i-1],b=swatches[i],dx=b.x-a.x,dy=b.y-a.y,l=max(1,hypot(dx,dy)),x=-dy/l,y=dx/l
-  if(l<.4||l>143)continue
-  let k=1-b.age/.136,w=(heavy?26:15)*k
-  c.globalAlpha=.76*k;c.lineCap='round'
-  for(let [offset,width,col] of [[0,w,'#ad361f'],[-.24,w*.42,'#eea13c'],[-.38,w*.132,'#fff2ae'],[.59,1.4,'#fbc763'],[-.7,1.9,'#ffdf90']]){
-   line(a.x+x*offset*w,a.y+y*offset*w,b.x+x*offset*w,b.y+y*offset*w,col,width)
-  }
-  for(let j=0;j<4;j++){
-   let edge=(.61+.095*j+.085*sin(i+j))*(j%2?1:-1)*w
-   line(a.x+x*edge,a.y+y*edge,b.x+x*(edge+j),b.y+y*(edge+j),j%2?'#6f271a':'#ffd991',1.62*k)
-  }
-  if(i%3===0)oval(a.x+x*w,a.y+y*w,2,2,'#ffdc7d')
- }
- c.lineCap='butt';c.globalAlpha=1
-}
 function earthquake(){
  for(let w of waves)for(let dir of [-1,1]){
   move(w.x+w.r*dir,lerp(w.y,748,clamp(w.r/168)),0,dir,1)
@@ -69,16 +49,7 @@ function effects(){
  for(const p of trails){let t=p.t/p.dur
   move(p.x,p.y,0,p.face,1);c.globalAlpha=1-t
   if(p.finish)paintFinisher(p,t)
-  else if(p.claw){
-   const jab=p.kind==='jab',down=p.kind==='delay'
-   move(0,0,0,1,1);c.globalAlpha*=(1-t)*.79
-   for(let i=-1;i<2;i++){
-    move(0,i*14,t*.061-.038)
-    const stroke=jab?'M109 -9Q243 -39 352 -22Q249 -27 109 -9':down?'M167 -173Q339 -161 340 49Q325 -128 167 -173':'M90 -51Q314 22 360 -72Q299 40 90 -51'
-    path(stroke,'#fff1be','#bc642c',1.8);end()
-   }
-   end()
-  }else{
+  else{
    c.rotate(p.angle)
    let r=p.r*(.69+.61*sqrt(t)),a=1-t
    c.globalAlpha=a*a
@@ -117,7 +88,7 @@ function renderWorld(){
  move(800+sx,pivot+sy,0,z,z);c.translate(-800,-pivot)
  const blackout=smooth(night)
  if(blackout<1){
-  const offset=sin(tm*.32)*2
+  const offset=sin(weatherTime*.32)*2
   c.drawImage(scenery,-19+pan*.24+offset,-15,1638,872)
   c.drawImage(arch,-19+pan*.275+offset*.15,-15,1638,872)
   foliage(pan)
@@ -130,15 +101,15 @@ function renderWorld(){
  c.globalAlpha=1;box(-41,595,1720,261,shade)
  if(blackout<1){
  for(let i=0;i<26;i++){
-  const p=(i*61+tm*(16+i%4*6))%780
-  move((i*273+sin(tm*.43+i)*81+gust*43*sin(i)+tm*8)%1670,p,tm*(i%3+1)+i,.57+i%4*.14)
+  const p=(i*61+weatherTime*(16+i%4*6))%780
+  move((i*273+sin(weatherTime*.43+i)*81+gust*43*sin(i)+weatherTime*8)%1670,p,weatherTime*(i%3+1)+i,.57+i%4*.14)
   c.globalAlpha=.78*(1-blackout);path('M0 0Q-8 -9 1 -12Q11 -13 0 0',i%2?'#e47a4a':'#fff1d9','#662e23',.54);end()
  }
 
  if(title){box(0,0,W,830,'#02132d2a');glow(800,292,618,524,'#00112aea');glow(800,294,521,378,'#001829df')}
  for(let [x,y,s,r] of motes){
-  let X=(x+tm*s*8+sin(tm+r)*12+1600)%1600,Y=829-((y+tm*s*13)%828)
-  c.globalAlpha=(1-blackout)*(.65+.33*sin(tm*2+r))
+  let X=(x+weatherTime*s*8+sin(weatherTime+r)*12+1600)%1600,Y=829-((y+weatherTime*s*13)%828)
+  c.globalAlpha=(1-blackout)*(.65+.33*sin(weatherTime*2+r))
   oval(X,Y,s,s,'#ffef97')
   if(s>1.9){line(X-5,Y,X+5,Y,'#ffe69b',.7);line(X,Y-5,X,Y+5,'#ffe69b',.7)}
  }c.globalAlpha=1
@@ -164,7 +135,7 @@ function renderWorld(){
   glow(p.x+(p===hero?p.pose[0]*.106:-p.pose[0]*.11)*p.face,p.y-3,w*1.45,w*.212,'#372032ba');glow(p.x,p.y,w,w*.09,'#1d1016c5')
   c.globalAlpha=1
  }
- ribbonsOfGold();earthquake()
+ earthquake()
  if(hero.y<div.y&&abs(hero.x-div.x)<100){actorDraw(hero);actorDraw(div)}else{actorDraw(div);actorDraw(hero)}
  effects();end()
  c.drawImage(foreground,-19+pan,-15,1638,872)
@@ -211,7 +182,7 @@ function finisherMark(slot,x,y,face,guarded){
   sound('smash');dust(x,div.y,18,face);dust(x,div.y,13,-face)
   rupture(x,div.y,.55);gust=1
  }
- impact(8+type,.081+.009*type)
+ impact(8+type,.075+.008*type)
 }
 function paintFinisher(p,t){
  const u=1-(1-t)**3

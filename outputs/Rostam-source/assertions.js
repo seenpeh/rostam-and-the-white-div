@@ -401,7 +401,7 @@ for(const [keys,order,damage] of [
   assert(rig.y+rig.mace.ty+170*rig.mace.perspective<12,'head clear of ground '+keys+' / '+h.style+' @ '+h.t)
   if(div.hp<before){
    assert(h.ink,'cel, damage and stop aligned '+keys)
-   assert(hitstop>0&&swatches.length>=1,'contact feedback '+keys)
+   assert(hitstop>=.03&&hitstop<=.1&&h.strokes?.length>=1,'contact feedback '+keys)
    if(h.style>=8)assert(trails.some(v=>v.finish===h.style-7),'unique ornament '+keys)
    seenHits.push(before-div.hp)
   }
@@ -473,5 +473,23 @@ for(let i=0;i<36;i++){
  assert(mode==='lost','restart locked')
  lostAt-=10001;action('r');assert(mode==='intro','retry')
 }
+// A confirmed hit stops combat on whole ticks. Paint and scenery keep
+// advancing, but an explicit pause must freeze both clocks.
+for(const [slot,ticks] of [[0,5],[3,10],[10,12]]){
+ beginFight(289);expose('open',3);previewStrike(slot)
+ for(let i=0;i<220&&!hitstop;i++)tick(1/120)
+ assert(hero.hit&&hero.ink&&Math.round(hitstop*120)===ticks,'hold length '+slot)
+ const stamp=tm,ink=weatherTime,pose=paintedPose(hero,true).key
+ const fleck=particles[0],age=fleck.t
+ action('escape');advance(.2)
+ assert(weatherTime===ink&&tm===stamp&&fleck.t===age,'pause stops both clocks')
+ action('escape');advance(ticks/120)
+ assert(tm===stamp&&paintedPose(hero,true).key===pose,'pose held '+slot)
+ assert(abs(weatherTime-ink-ticks/120)<1e-7&&fleck.t>age,'effects kept moving '+slot)
+ assert(hitstop===0,'no extra hold tick '+slot)
+ advance(1/120);assert(tm>stamp,'combat resumes '+slot)
+}
+beginFight(600);action('k');advance(.95)
+assert(!hero.hit&&hitstop===0,'miss never freezes combat')
 console.log(samples+' skeleton frames verified')
 console.log(checks+' assertions passed')
