@@ -2,7 +2,7 @@ register({
  id:'rostam_heavy_rising_uppercut_02',
  duration:1.3,
  description:"Sink to the rear foot before rising into an extended lifting arc.",
- properties:"K → K · Two hands · 66 base, 330 stagger · 26 stamina · Contact at 59.0%",
+ properties:"K (random heavy) · Two hands · 66 base, 330 stagger · 26 stamina · Contact at 59.0%",
  slot:4, inkTick:92, contact:0.626, cost:26, step:29, bend:-1.34, push:149, angle:-1.19,
  depth:[58,108,204,199,181,215,154,72,15,-6,4,36,67,58],
  keys:[rest,keyPose(.118,-30,81,.197,121,-169,-.677,.64,.53,.41,.89),

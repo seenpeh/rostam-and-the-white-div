@@ -22,7 +22,7 @@ function recordBrush(p,pose,isR,face){
  if(pose.after?pose.t>.43:pose.t<(isR?.69:.79))return
  const ax=last.x+last.root-tip.root,ay=last.y+last.floor-tip.floor
  const dx=tip.x-ax,dy=tip.y-ay,length=hypot(dx,dy)
- if(length<29)return
+ if(length<(isR?29:14.5))return
  const heavy=isR?!isLight(clip.slot):clip.response!=='parry'
  const lateral=isR?[2,5,6,9].includes(clip.slot):['sweep','jab','grab','guard'].includes(clip.kind)
  // Bend the control point outwards from the shoulder. A transverse cast

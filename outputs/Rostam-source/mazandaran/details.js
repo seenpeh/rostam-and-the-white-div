@@ -22,12 +22,6 @@ function portraitDetail(key){
 
 // Cuff centers in trimmed source pixels relative to the figure's root.
 // The ground and brush pins on the stomp track the foot, independently.
-const wristPins={
- P2:[-191,-271],D2:[-130,-263],D3:[-165,-260],Q2:[130,-311],Q3:[128,-278],
- K3:[-64,-275],K4:[-141,-290,-69,-303],K5:[-168,-273,16,-265],
- O3:[-26,-345],O4:[-61,-358],V4:[-167,-343,140,-372],V5:[-54,-133,-185,-155],
- R1:[-117,-235,110,-223],R2:[-145,-166,61,-143],R3:[-148,-283,52,-273],R4:[-153,-274,135,-265],R5:[-143,-291,146,-269]
-}
 let cuffMask
 function wristLight(p,pose){
  const red=auraStrength(p),white=cuffLight(p)

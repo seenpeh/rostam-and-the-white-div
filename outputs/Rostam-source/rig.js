@@ -8,14 +8,22 @@ const links={
  7:{j:0,at:.813},9:{k:10,at:.747}
 }
 function isLight(slot){return !!strokes[slot]?.balance}
-function nextStrike(h,key,rotary=false){
- if(rotary&&key==='k')return 6
- return links[h.link]?.[key]??(key==='j'?0:3+h.combo)
+const heavySlots=[3,4,5,6]
+function linkedStrike(h,key){
+ return links[h.link]?.[key]??(key==='j'?0:null)
 }
-function unlink(h){h.pursuit=null;h.chain=0;h.link=-1;h.combo=0;h.last=''}
-function cancelPoint(h,key,defense,rotary){
+// The HUD queries the minimum cost without sampling the next swing.
+// Choose only at commitment, after the input buffer and link checks.
+function nextStrike(h,key){
+ const fixed=linkedStrike(h,key)
+ if(fixed!=null)return fixed
+ const pool=heavySlots.filter(i=>moves[i][2]<=h.energy)
+ return pool.length?pool[Math.floor(Math.random()*pool.length)]:null
+}
+function unlink(h){h.pursuit=null;h.chain=0;h.link=-1;h.last=''}
+function cancelPoint(h,key,defense){
  const slot=h.style
- if(!defense&&!rotary&&links[slot]?.[key]!=null)return links[slot].at
+ if(!defense&&links[slot]?.[key]!=null)return links[slot].at
  // A missed finisher leaves an increasingly long recovery.
  if(slot>=8)return (defense?.85:.875)+(slot-8)*.047
  return defense?.84:.872
@@ -25,8 +33,8 @@ function cancelPoint(h,key,defense,rotary){
 function previewStrike(slot){
  const from={1:0,2:1,7:2,8:0,9:1,10:9}
  hero.link=from[slot]??-1;hero.chain=1
- hero.combo=slot===4?1:slot===5?2:0
- held.shift=slot===6;action(isLight(slot)?'j':'k');held.shift=false
+ action(isLight(slot)?'j':'k')
+ if(queue&&heavySlots.includes(slot))queue.preview=slot
 }
 const attacks=strokes.map((clip,i)=>clip.keys.map((row,k)=>{
  const key=row.slice()
@@ -36,6 +44,7 @@ const attacks=strokes.map((clip,i)=>clip.keys.map((row,k)=>{
  return key
 }))
 const moves=strokes.map(({duration,contact,cost,step,power},i)=>[duration,contact,cost,step,lightPower*(power??(isLight(i)?1:3))])
+const minimumHeavyCost=min(...heavySlots.map(i=>moves[i][2]))
 const moveset=Object.fromEntries(Object.entries(casts).map(([k,m])=>[k,[m.wind,m.delivery,m.hit,m.recovery,m.reach,m.depth,m.damage,m.response]]))
 const breathLead=Object.fromEntries(Object.values(casts).filter(m=>m.lead).map(m=>[m.kind,m.lead]))
 const reverse=clips.rostam_walk_backward,steady=clips.rostam_walk_forward,sprint=clips.rostam_run_forward

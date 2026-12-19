@@ -42,8 +42,8 @@ for(const k of Object.keys(moveset)){
 }
 for(let keys of ['jjjjj','kkk','jjk','jkk','jk','jjkk']){
  beginFight();let poses=[]
- for(let k of keys){action(k);advance(.025);poses.push(hero.style);advance(moves[hero.style][0]/agility+.122)}
- assert(poses.join(',')===({jjjjj:'0,1,2,7,0',kkk:'3,4,5',jjk:'0,1,9',jkk:'0,8,3',jk:'0,8',jjkk:'0,1,9,10'})[keys],'combo '+keys+' '+poses)
+ for(let k of keys){action(k);advance(.025);poses.push(heavySlots.includes(hero.style)?'K':hero.style);advance(moves[hero.style][0]/agility+.122)}
+ assert(poses.join(',')===({jjjjj:'0,1,2,7,0',kkk:'K,K,K',jjk:'0,1,9',jkk:'0,8,K',jk:'0,8',jjkk:'0,1,9,10'})[keys],'combo '+keys+' '+poses)
 }
 beginFight();begin('howl');advance(.17);action('j');advance(.36);assert(stats.interrupts===1&&div.state==='open','howl interruption')
 for(let i=0;i<moves.length;i++){
@@ -125,13 +125,13 @@ assert(height(3,.36)-height(3,.7)>309,'descending arc')
 assert(Math.abs(height(3,.73)-height(3,.68))<8,'settled head')
 assert([.2,.31,.41,.55,.63,.71,.82].every(q=>sample(5,q)[10]>.99),'two-handed turn')
 assert(sample(5,.25)[9]<-1.6&&sample(5,.49)[9]>1,'shoulder rotation')
-for(const [first,next,expected] of [['j','k',8],['k','k',4],['j','j',1]]){
+for(const [first,next,expected] of [['j','k',8],['k','k',null],['j','j',1]]){
  beginFight(620);action(first);advance(.025)
  const h=hero;advance(h.dur*.729/agility);action(next)
- let old=h.style,previous=tipAt(h)
- for(let step=0;step<26&&h.style===old;step++){previous=tipAt(h);advance(1/120)}
+ let oldClock=h.t,previous=tipAt(h)
+ for(let step=0;step<26&&h.t>=oldClock;step++){previous=tipAt(h);advance(1/120)}
  const after=tipAt(h)
- assert(h.style===expected&&hypot(previous.x-after.x,previous.y-after.y)<11,'buffered transition '+first+next)
+ assert(h.t<oldClock&&(expected===null?heavySlots.includes(h.style):h.style===expected)&&hypot(previous.x-after.x,previous.y-after.y)<11,'buffered transition '+first+next)
 }
 beginFight(272);expose('open',2.93)
 previewStrike(4)
@@ -250,12 +250,26 @@ for(let lethal of [false,true]){
  advance(2.12);assert(mode===(lethal?'won':'transition'),'resolution '+mode)
 }
 
-// Fourth heavy remains a dedicated opt-in. Buffering remembers the modifier
-// even if Shift is released before the next strike is allowed.
+// With abundant stamina, one roll per committed swing, with replacement.
+for(const shift of [true,false]){
+ beginFight(670);held.shift=shift
+ const saved=Math.random
+ try{
+  for(const [sample,slot] of [[.99,6],[.02,3],[.27,4],[.31,4],[.70,5]]){
+   hero.energy=100;action('k')
+   Math.random=()=>sample
+   advance(1/120);Math.random=saved
+   assert(hero.style===slot,'heavy draw '+slot)
+   advance(1.01)
+  }
+ }finally{Math.random=saved}
+}
+beginFight();hero.energy=26;action('k');advance(.009);assert(hero.style===4,'only affordable heavy')
+beginFight();hero.energy=25;action('k');advance(.009);assert(hero.state==='idle','heavy stamina')
 for(const face of [-1,1])for(const distance of [240,312,659]){
  beginFight();hero.x=800-distance*face*.5;div.x=800+distance*face*.5
  hero.face=hero.look=face;div.face=-face;expose('open',3)
- held.shift=true;action('k');held.shift=false
+ previewStrike(6)
  let frames=0
  do{
   advance(1/120)
@@ -264,12 +278,11 @@ for(const face of [-1,1])for(const distance of [240,312,659]){
    assert(hero.style===6&&hero.pose[10]===1,'two-handed rotational swing')
   }
  }while(hero.state==='attack'&&frames<180)
- assert((distance<400?frames>120&&frames<144:frames===120)&&moves[6][0]===1.3&&moves[6][4]===66&&hero.combo===0,'rotational duration and recovery')
+ assert((distance<400?frames>120&&frames<144:frames===120)&&moves[6][0]===1.3&&moves[6][4]===66,'rotational duration and recovery')
  assert(div.max-div.hp===(distance>400?0:66),'rotation hitbox '+distance)
 }
 beginFight(669);action('j');advance(.49);held.shift=true;action('k');held.shift=false;advance(.19)
-assert(hero.style===6&&hero.state==='attack','stored rotational input')
-beginFight();hero.energy=29;held.shift=true;action('k');advance(.025);assert(hero.state==='idle','rotational stamina')
+assert(hero.style===8&&hero.state==='attack','walk modifier preserves linked finisher')
 
 // Sample all attacks, both mirrored views, including every simulation tick
 // in a strike. Verify bones in space and hands on the actual projected handle.
@@ -418,13 +431,13 @@ for(const [keys,order,damage] of [
 beginFight(622);action('j');advance(.081);action('j');advance(.72)
 assert(stats.moves[0]===1&&stats.moves[1]===0,'premature input expires')
 beginFight(620);action('j');advance(1.1);action('k');advance(.042)
-assert(hero.style===3,'late K starts ordinary heavy')
+assert(heavySlots.includes(hero.style),'late K starts ordinary heavy')
 beginFight(620);action('j');advance(.407);action('k');action('j');advance(.222)
 assert(hero.style===1,'last buffered command wins')
 beginFight(606);action('j');advance(.39);action('k');harm(8,-1,'jab');advance(.9)
-action('k');advance(.025);assert(hero.style===3&&!stats.moves[8],'hurt clears queued route')
+action('k');advance(.025);assert(heavySlots.includes(hero.style)&&!stats.moves[8],'hurt clears queued route')
 beginFight(606);action('j');advance(.422);action('l');advance(.85)
-action('k');advance(.025);assert(hero.style===3,'defense clears route')
+action('k');advance(.025);assert(heavySlots.includes(hero.style),'defense clears route')
 beginFight(606);hero.energy=31;action('j');advance(.442);action('k');advance(.244)
 assert(hero.state==='idle'&&!stats.moves[8]&&hero.energy>0,'cannot overspend on finisher')
 for(const slot of [3,4,5,6,8,9,10]){

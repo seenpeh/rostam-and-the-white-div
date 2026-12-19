@@ -84,7 +84,7 @@ function drawPrompts(){
  }
 }
 function actionCost(k){
- return k===' '?27:k==='l'?7:k==='spin'?moves[6][2]:moves[nextStrike(hero,k,held.shift)][2]
+ return k===' '?27:k==='l'?7:moves[linkedStrike(hero,k)]?.[2]??minimumHeavyCost
 }
 const titleArt=surface(W,H,()=>{
  sun(800,135,64)

@@ -10,7 +10,7 @@ const html=fs.readFileSync('Rostam.html','utf8').replace('requestAnimationFrame(
     focus:document.activeElement.dataset.cmd||document.activeElement.id,energy:hero.energy,
     music:musicGain?.gain.value,hp:hero.hp}
  }
- window.prepare=()=>{reset();action('enter');div.cool=60;hero.x=500;div.x=1250;step()}
+ window.prepare=(energy=100)=>{reset();hero.energy=energy;action('enter');div.cool=60;hero.x=500;div.x=1250;step()}
  window.lose=()=>{harm(100,-1,'jab');step(420)}
  window.phase=(p)=>{div.phase=p;div.hp=div.max*(p===1?.74:p===2?.35:.25);return step(480)}
  window.stun=()=>{parryPosture(100);step()}
@@ -58,16 +58,19 @@ const html=fs.readFileSync('Rostam.html','utf8').replace('requestAnimationFrame(
    const moved=await pad([],1,0,45)
    assert(moved.x>620&&moved.device==='pad')
    assert.equal((await tap(2)).style,0);assert.equal((await tap(4)).state,'parry')
-   for(const [i,name,slot] of [[3,'attack',3],[7,'attack',6],[0,'dodge']]){
+   for(const [i,name,slot] of [[3,'attack',true],[7,'idle'],[0,'dodge']]){
     await p.evaluate(()=>prepare())
     const z=await tap(i);assert.equal(z.state,name)
-    if(slot!=null)assert.equal(z.style,slot)
+    if(slot)assert([3,4,5,6].includes(z.style))
    }
    assert((await tap(9)).paused);assert(!(await tap(9)).paused)
    await p.evaluate(()=>window.connected=false)
    assert((await advance()).paused)
    await p.keyboard.press('Escape');await p.keyboard.press('j')
    assert.equal((await advance()).device,'keyboard')
+   await p.evaluate(()=>prepare(26))
+   await p.keyboard.press('Shift+k')
+   assert.equal((await advance()).style,4,'Shift does not force a rotational swing')
    await p.evaluate(()=>prepare())
    const one=await p.evaluate(()=>phase(1)),two=await p.evaluate(()=>phase(2))
    assert(one.tension>0&&two.tension>one.tension&&two.tension<=1)
@@ -98,10 +101,11 @@ const html=fs.readFileSync('Rostam.html','utf8').replace('requestAnimationFrame(
    assert((await advance(42)).x>615)
    await touch('touchStart',a,b);assert.equal((await advance()).state,'attack');await touch('touchEnd')
    await p.tap('[data-strike=l]');assert.equal((await advance()).state,'parry')
-   for(const [selector,name,slot] of [['#heavy','attack',3],['#spin','attack',6],['[data-strike=" "]','dodge']]){
+   assert.equal(await p.locator('#spin').count(),0)
+   for(const [selector,name,slot] of [['#heavy','attack',true],['[data-strike=" "]','dodge']]){
     await p.evaluate(()=>prepare());await p.tap(selector)
     const z=await advance();assert.equal(z.state,name)
-    if(slot!=null)assert.equal(z.style,slot)
+    if(slot)assert([3,4,5,6].includes(z.style))
    }
    await p.tap('#pause');assert((await advance()).paused)
    await p.tap('[data-cmd=resume]');assert(!(await advance()).paused)

@@ -68,7 +68,6 @@ dt{color:var(--gold)}
 #left{left:calc((100% - min(177.7778dvh,100vw - var(--edge)*2))/4);transform:translate(-50%,-42%)}
 #right{right:calc((100% - min(177.7778dvh,100vw - var(--edge)*2))/4);transform:translate(50%,-42%);grid-template-columns:1fr 1fr;gap:6px}
 #right button{height:clamp(49px,15vh,78px)}
-#touch #spin{height:auto;grid-column:span 2}
 #stick{display:grid;place-items:center;border-radius:50%;aspect-ratio:1;position:relative}
 #stick:before{content:'';position:absolute;inset:14%;border:1px dashed #bd9c57;border-radius:50%}
 #knob{border-radius:50%;width:47%;aspect-ratio:1;background:radial-gradient(#e5bb64 8%,#b34725 9% 23%,#ddb966 24% 26%,#196362 27% 55%,#0a3840 56%);border:2px solid var(--gold);box-shadow:0 4px 9px #0008}

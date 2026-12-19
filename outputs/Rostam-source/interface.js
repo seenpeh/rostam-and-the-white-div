@@ -61,12 +61,12 @@ get('options').addEventListener('change',e=>{
 get('screenOption').hidden=document.querySelector('[data-cmd="fullscreen"]').hidden=!document.fullscreenEnabled
 function instructions(){
  const pad=device==='pad',touch=device==='touch'
- const [moveKey,light,heavy,deflect,evade,spin,walk,pause]=pad?
-  dualShock?['Stick / D-pad','□','△','L1','×','R2','L2','Options']:['Stick / D-pad','X','Y','LB','A','RT','LT','Menu']:
-  touch?['Stick','Light','Heavy','Parry','Dodge','Spin','Walk','Ⅱ']:['WASD / Arrows','J','K','L','Space','Shift + K','Shift','Esc']
+ const [moveKey,light,heavy,deflect,evade,walk,pause]=pad?
+  dualShock?['Stick / D-pad','□','△','L1','×','L2','Options']:['Stick / D-pad','X','Y','LB','A','LT','Menu']:
+  touch?['Stick','Light','Heavy','Parry','Dodge','Walk','Ⅱ']:['WASD / Arrows','J','K','L','Space','Shift','Esc']
  get('hints').textContent=pad?(dualShock?'×  Select     ·     ○  Back':'A  Select     ·     B  Back'):touch?'Tap to select':'↑ ↓  Navigate     ·     Enter  Select'
  const dl=get('guideRows');dl.replaceChildren()
- for(const [key,text] of [[moveKey,'Move. '+walk+' for a measured step.'],[light,'Light attack. Chain up to four.'],[heavy,'Heavy attack. Commit for triple damage.'],[spin,'Two-handed rotational strike.'],[deflect,'Parry just before contact.'],[evade,'Dodge in the direction of movement.'],[pause,'Pause or resume.'],[light+' → '+heavy,'3.5× finisher. Two lights then heavy deal 4×. Follow with heavy for 4.5×.']]){
+ for(const [key,text] of [[moveKey,'Move. '+walk+' for a measured step.'],[light,'Light attack. Chain up to four.'],[heavy,'Random heavy swing. Triple damage.'],[deflect,'Parry just before contact.'],[evade,'Dodge in the direction of movement.'],[pause,'Pause or resume.'],[light+' → '+heavy,'3.5× finisher. Two lights then heavy deal 4×. Follow with heavy for 4.5×.']]){
   const a=document.createElement('dt'),b=document.createElement('dd')
   a.textContent=key;b.textContent=text;dl.append(a,b)
  }

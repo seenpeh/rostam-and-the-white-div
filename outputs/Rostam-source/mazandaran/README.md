@@ -7,10 +7,18 @@ The playable game and the default view of the animation catalog use full-body pa
 - Each row in [anchors.json](anchors.json) gives crest or mane x/y and sash x/y measured from the top left of the trimmed drawing, in source pixels. The packer converts them to stage coordinates. Update these four numbers when replacing a drawing.
 - [Playback](playback.js) eases through the wind-up, contact and recovery separately. The crest, sash and support foot guide a rigid interpolation of position and angle between drawings. [Details](details.js) also blends registered samples for pairs with matching silhouettes. Strong changes of silhouette retain one sharp outline. The contact drawing always starts at full weight. A buffered combo carries the outgoing lean and step into its next wind-up.
 - [Face registrations](faces.json) use a stage-pixel grid with the plume root at (30, 15). Each row gives center x, center y, height, clockwise degrees and optional expression index (0 profile, 1 shout, 2 three-quarter, 3 gritted). Keep occluded and rear views in the underlying drawing. The HUD uses the three-quarter study.
-- The wrist coordinates in [details.js](details.js) override the brush pins for warning lights only. In particular the stomp still emits dust and ink from the grounded foot.
+- The wrist coordinates in [wrists.json](wrists.json) override the brush pins for warning lights only. In particular the stomp still emits dust and ink from the grounded foot.
 - [Drapery](drapery.js) pins tapered, twisting meshes to the two anchors. Damped links respond to the fighter’s velocity and turn, with the tips lagging the roots. The collision skeleton and hand positions stay independent of the fabric.
 - [Brush](brush.js) joins registered mace, fist and ankle positions with a quadratic spline. The initial silhouette smear resolves into finer strokes. Each captured viewer tick retains its own cloth state and trail history for reverse scrubbing.
 - A successful impact holds the fighters for 4–12 combat ticks (33–100 ms). Simultaneous hits use the longest stop. The viewer omits collision pauses for isolated clips. Use the actual fight to check the hit stop.
+
+## Div attack interpolation
+
+The packer splits each exposure in the nine attacks, smash recovery and grab release into two equal parts. The original drawing starts at its old timestamp. The second half advances toward the next pose, including the approach to impact. The last hold relaxes toward breathing pose B2. The game and viewer use the same packed tracks. Speed, impact ticks, hitboxes and the input window are independent of drawing count.
+
+[Joint coordinates](joints.json) locate face, waist, far elbow and cuff, near elbow and cuff, and both ankles at 35% of the trimmed source size. [Wrist pins](wrists.json) override the default impact points. [The offline baker](inbetween.cjs) estimates the halfway joint arcs and applies a constrained skin mesh to one drawing per pair, keeping one silhouette through occlusion. It projects cloth and effect pins with the same mesh. Reversed transitions reuse the same pose.
+
+To rebake after editing these sources, make the Node package `sharp` available, then run `node mazandaran/inbetween.cjs` before the normal build. Commit the resulting `interval*.webp` sheets and `intervals.json`. Playback and normal builds use the checked-in files directly.
 
 ## Editing a clip
 

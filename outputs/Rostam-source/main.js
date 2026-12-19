@@ -6,12 +6,9 @@ function chooseDevice(next){
  if(device===next)return
  held={};device=next;syncUI()
 }
-function press(k,rotary=false){
+function press(k){
  startAudio()
- const shift=held.shift
- if(rotary)held.shift=true
  action(k)
- if(rotary)held.shift=shift
  startPulse();syncUI()
 }
 function key(e){return e.code.startsWith('Key')?e.code[3].toLowerCase():e.key.toLowerCase()}
@@ -97,11 +94,7 @@ get('walk').onclick=()=>{
  walking=!walking;get('walk').setAttribute('aria-pressed',walking);held.shift=walking
 }
 for(const button of actions){
- const trigger=()=>{
-  const k=button.dataset.strike
-  // Walk is a speed toggle. Spin has its own touch target.
-  held.shift=false;press(k==='spin'?'k':k,k==='spin');held.shift=walking
- }
+ const trigger=()=>press(button.dataset.strike)
  button.onpointerdown=e=>{
   e.preventDefault();button.setPointerCapture(e.pointerId);button.classList.add('active');trigger()
  }
@@ -151,7 +144,6 @@ function pollPad(){
    held.j=down[2];held.k=down[3]||down[7];held.l=down[4];held[' ']=down[0]
    if(edge(4))press('l')
    else if(edge(0))press(' ')
-   else if(edge(7))press('k',true)
    else if(edge(3))press('k')
    else if(edge(2))press('j')
   }

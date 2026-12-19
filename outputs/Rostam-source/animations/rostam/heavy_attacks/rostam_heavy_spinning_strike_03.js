@@ -2,7 +2,7 @@ register({
  id:'rostam_heavy_spinning_strike_03',
  duration:1.3,
  description:"Pivot on alternate heels and carry a full turn into a spinning blow.",
- properties:"K → K → K · Two hands · 66 base, 330 stagger · 33 stamina · Contact at 62.8%",
+ properties:"K (random heavy) · Two hands · 66 base, 330 stagger · 33 stamina · Contact at 62.8%",
  slot:5, inkTick:98, contact:0.629, cost:33, step:33, bend:0.39, push:263, angle:0.13,
  depth:[58,101,88,42,-35,71,182,255,201,76,-26,45,77,106,98,58],
  keys:[rest,keyPose(.099,-31,85,.214,147,-159,-.664,.284,.259,.036,.91),

@@ -7,7 +7,8 @@ const verify=`
 let frames,actor,beat=0,musicTime=0
 const rate=120
 function sound(){}
-let samples=0,contacts=0,worst=1000,topID
+let samples=0,contacts=0,worst=1000,topID,divBeats=0
+const authored=${JSON.stringify(require('./choreography.cjs'))}
 const seen=new Set(),rise=new Set()
 for(const [key,pin] of Object.entries(facePins)){
  assert(paintingsC[key]&&pin.every(Number.isFinite)&&pin[2]>0&&headRects[pin[4]||0],key+' bad portrait')
@@ -15,6 +16,21 @@ for(const [key,pin] of Object.entries(facePins)){
 for(const [id,sides] of Object.entries(exposureC)){
  if(sides.length===2)assert.equal(exposurePose(id,0,true).mix,0,id+' blended contact')
  for(const [side,strip] of sides.entries()){
+  if(clips[id].kind||id==='deev_attack_recovery'||id==='deev_grab_release'){
+   const original=authored[id].split(' * ')[side].split(' ').map(t=>t.split(':'))
+   assert.equal(strip.length,2*original.length,id+' double exposure count')
+   const total=original.reduce((n,[,w=1])=>n+Number(w),0)
+   let sum=0
+   for(const [i,[key,w=1]] of original.entries()){
+    const [half,painted]=strip[i*2],[until,between]=strip[i*2+1]
+    assert.equal(key,painted,id+' reordered key')
+    assert(abs(half-(sum+Number(w)/2)/total)<1e-8,id+' half exposure')
+    sum+=Number(w)
+    assert.equal(until,sum/total,id+' timing')
+    assert(between.split('-').includes(key)&&paintingsC[between],id+' missing intermediate')
+    divBeats+=2
+   }
+  }
   for(const [i,[end,key]] of strip.entries()){
    const next=strip[i+1]?.[1]
    if(!next||key===next)continue
@@ -25,12 +41,13 @@ for(const [id,sides] of Object.entries(exposureC)){
 }
 for(const clip of Object.values(clips)){
  capture(clip)
- const keys=new Set()
+ const keys=new Set(),sampled=[]
  let hit=false,brush=false
  for(const {p,t,time,scene} of frames){
   const heroSide=clip.id.startsWith('rostam')
   const f=paintedPose(p,heroSide,scene,time,t)
   seen.add(f.id)
+  if(clip.kind)sampled.push(f.key)
   if(clip.slot===1&&f.key.startsWith('E'))rise.add(f.key)
   if(clip.kind&&(auraStrength(p)||cuffLight(p))){
    const pins=wristPins[f.key]||f.cell.slice(8)
@@ -79,6 +96,14 @@ for(const clip of Object.values(clips)){
   }
   samples++
  }
+ if(clip.kind){
+  // Every midpoint in the standard viewer must survive sampling at 60 Hz.
+  const everyOtherTick=sampled.filter((_,i)=>i%2===0)
+  const changes=everyOtherTick.filter((k,i)=>k!==everyOtherTick[i-1])
+  const track=exposureC[clip.id]
+  const recovery=clip.kind==='smash'?exposureC.deev_attack_recovery[0]:track[1]
+  assert.deepEqual(changes,[...track[0],...recovery].map(f=>f[1]),clip.id+' missing poses at 60Hz')
+ }
  if(clip.kind||clip.slot!=null)assert(hit,clip.id+' missing contact')
  if(clip.slot!=null||clip.kind&&clip.kind!=='howl'||clip.id==='rostam_finishing_slam')
   assert(brush,clip.id+' no brush marks')
@@ -87,6 +112,7 @@ for(const clip of Object.values(clips)){
 assert.equal(rise.size,8,'missing rising strike drawings')
 assert(worst>=20,'Viewer clips '+topID+' with headroom '+worst)
 assert.deepEqual([...seen].sort(),Object.keys(clips).sort())
+console.log(divBeats+' Div attack and recovery exposures')
 console.log(seen.size+' full-body clips, '+contacts+' attack contacts, '+samples+' simulation ticks verified')
 `
 const code=[get('init').split('const scenery=')[0],get('combat-settings'),source,get('rig'),get('skeleton'),get('engine'),get('pigment'),get('fx'),get('capture'),edition.code(source,1),verify].join('\n')

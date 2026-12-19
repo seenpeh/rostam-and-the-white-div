@@ -1,9 +1,11 @@
 const fs=require('fs')
 const sheets=require('./atlas.json'),tracks=require('./choreography.cjs')
-const names={"I":"stride","L":"light","W":"weight","T":"strong","H":"rhammer","S":"rslash","G":"rguard","F":"rfall","C":"rcombo","B":"divguard","M":"divwalk","P":"divpunch","J":"divhook","D":"divgrip","K":"divblock","R":"divroar","U":"divsmash","O":"divstomp","Q":"divsweep","V":"divleap","A":"divhurt","X":"divfall","N":"divkneel","E":"rostRise"}
+const names=require('./sheets.json')
 const pins=require('./anchors.json')
 const files=Object.values(names).map(n=>'mazandaran/'+n+'.webp')
-files.push('mazandaran/portraits.webp')
+const intervals=require('./intervals.json')
+const intervalStart=files.length
+files.push(...intervals.files.map(name=>'mazandaran/'+name),'mazandaran/portraits.webp')
 // Head centers are measured from the plume pin, on a grid with origin (30,15).
 const faces=require('./faces.json')
 function code(source,start){
@@ -16,6 +18,12 @@ function code(source,start){
    if(!pins[key]||pins[key].length!==4)throw Error('Missing crest and belt pins '+key)
    anchors[key]=pins[key].map((v,n)=>Math.round((v-cell[4+n%2])*cell[6]))
   })
+ }
+ const wristPins={...require('./wrists.json')}
+ for(const [key,[[sheet,...cell],pins,cuffs]] of Object.entries(intervals.poses)){
+  cells[key]=[start+intervalStart+sheet,...cell]
+  anchors[key]=pins
+  if(cuffs.length)wristPins[key]=cuffs
  }
  for(const clip of Object.values(clips)){
   const id=clip.id,seq=tracks[id]
@@ -31,8 +39,17 @@ function code(source,start){
    return frames.map(([t,k])=>[t/sum,k])
   })
   if(sides.length!==((clip.kind||clip.slot!=null||id==='rostam_finishing_slam')?2:1))throw Error('Bad impact marker in '+id)
-  timelines[id]=sides
+  // Split each exposure in half, leaving the contact boundary and the
+  // total duration of each side untouched. Reversed pairs reuse one cel.
+  const double=clip.kind||id==='deev_attack_recovery'||id==='deev_grab_release'
+  timelines[id]=double?sides.map((side,i)=>side.flatMap(([end,key],j)=>{
+   const from=side[j-1]?.[0]??0
+   const next=side[j+1]?.[1]??sides[i+1]?.[0][1]??'B2'
+   const between=[key,next].sort().join('-')
+   if(!cells[between])throw Error('Rebuild Div intervals for '+id+' '+between)
+   return [[(from+end)/2,key],[end,between]]
+  })):sides
  }
- return 'const portraitIndex='+(start+files.length-1)+', facePins='+JSON.stringify(faces)+', paintingsC='+JSON.stringify(cells)+', anchorsC='+JSON.stringify(anchors)+', exposureC='+JSON.stringify(timelines)+'\n'+['playback','details','drapery','brush'].map(file=>fs.readFileSync('mazandaran/'+file+'.js','utf8')).join('\n')
+ return 'const portraitIndex='+(start+files.length-1)+', wristPins='+JSON.stringify(wristPins)+', facePins='+JSON.stringify(faces)+', paintingsC='+JSON.stringify(cells)+', anchorsC='+JSON.stringify(anchors)+', exposureC='+JSON.stringify(timelines)+'\n'+['playback','details','drapery','brush'].map(file=>fs.readFileSync('mazandaran/'+file+'.js','utf8')).join('\n')
 }
 module.exports={code,files,names}

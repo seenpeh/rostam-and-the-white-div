@@ -2,7 +2,7 @@ register({
  id:'rostam_heavy_overhead_slam_01',
  duration:1.3,
  description:"Lift above the helmet, hang, drive down and settle into bent knees.",
- properties:"K · Two hands · 66 base, 330 stagger · 29 stamina · Contact at 59.6%",
+ properties:"K (random heavy) · Two hands · 66 base, 330 stagger · 29 stamina · Contact at 59.6%",
  slot:3, inkTick:93, contact:0.594, cost:29, step:27, bend:1.22, push:125, angle:1.42,
  depth:[58,83,116,112,65,20,16,20,43,54,53,52,52,83,130,75,58],
  keys:[rest,keyPose(.102,-39,96,.215,157,-145,-.742,.32,.35,.26,.85),

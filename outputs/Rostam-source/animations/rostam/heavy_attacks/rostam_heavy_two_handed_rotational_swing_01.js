@@ -2,7 +2,7 @@ register({
  id:'rostam_heavy_two_handed_rotational_swing_01',
  duration:1.3,
  description:"Coil toward the far plane, accelerate across the chest and brake against the lead hip.",
- properties:"Shift + K · Two hands · 66 base, 330 stagger · 30 stamina · Contact at 61.5%",
+ properties:"K (random heavy) · Two hands · 66 base, 330 stagger · 30 stamina · Contact at 61.5%",
  slot:6, inkTick:96, contact:0.617, cost:30, step:31, bend:0.82, push:226, angle:0.028,
  depth:[58,75,134,182,194,202,248,282,244,150,52,235,273,252,199,120,58],
  keys:[rest,keyPose(.082,-33,64,.113,148,-118,-.708,.02,.06,-.06),

@@ -18,7 +18,7 @@ function reset(title=false){
  stats={launches:0,falls:0,parries:0,hits:0,damage:0,breaks:0,interrupts:0,dodges:0,healed:0,moves:moves.map(()=>0)}
  clearPigment();waves=[];strain=0;tip='';guide=false;beat=musicTime=0
  function actor(x,hp,face,pose){return{x,y:724,face,hp,max:hp,trail:hp,state:'idle',t:0,dur:1,pose:pose.slice(),walk:0,gait:0,air:0,vx:0,lit:0}}
- hero={look:1,...actor(title?261:402,100,1,[...ready,58]),bloom:0,healStart:0,runSpeed:0,depthSpeed:0,turn:0,braking:0,tether:0,drag:0,energy:100,rest:0,last:'',inv:0,link:-1,combo:0,chain:0,cd:0,parryCD:0}
+ hero={look:1,...actor(title?261:402,100,1,[...ready,58]),bloom:0,healStart:0,runSpeed:0,depthSpeed:0,turn:0,braking:0,tether:0,drag:0,energy:100,rest:0,last:'',inv:0,link:-1,chain:0,cd:0,parryCD:0}
  div={...actor(title?1331:1190,3*phaseHP+combatSettings.phase3ExtraHP,-1,guard),posture:0,rest:0,miss:0,blocks:0,last:'',phase:1,count:0,seq:[],cool:1.1,recoil:0,bend:0,force:0}
  if(title){hero.pose=[...heroTarget(hero,tm),58];div.pose=divTarget(div,tm)}
  if(!title){attempts++;sound('bell');state(div,'roar',1.87)}
@@ -39,10 +39,9 @@ function action(key){
  if(mode==='intro'&&['enter',' ','j','k','l'].includes(key)){change('fight');state(div,'idle');div.cool=.7;return}
  if(mode==='fight'&&['j','k','l',' '].includes(key)){
   if(key==='l'&&tryParry())return
-  const rotary=key==='k'&&!!held.shift
-  const pursuit=hero.state==='attack'&&hero.style===9&&key==='k'&&!rotary
+  const pursuit=hero.state==='attack'&&hero.style===9&&key==='k'
   const time=pursuit?.25:(key==='j'||key==='k')?.18:.216
-  queue={key,time,rotary}
+  queue={key,time}
  }
 }
 function axes(){return [+(held.d||held.arrowright||false)-(held.a||held.arrowleft||false),+(held.s||held.arrowdown||false)-(held.w||held.arrowup||false)]}
@@ -149,7 +148,7 @@ function player(dt){
  if(queue){
   queue.time-=dt
   const key=queue.key,defense=key==='l'||key===' '
-  const can=key==='l'||a==='idle'||a==='counter'&&q>.51||a==='attack'&&q>=cancelPoint(h,key,defense,queue.rotary)
+  const can=key==='l'||a==='idle'||a==='counter'&&q>.51||a==='attack'&&q>=cancelPoint(h,key,defense)
   if(can){
    const facing=sign(d.x-h.x)||h.face
    if(key===' '&&h.cd<=0){
@@ -167,9 +166,10 @@ function player(dt){
    }else if(key==='l'){
     tryParry()
    }else if(!defense){
-    const idx=nextStrike(h,key,queue.rotary)
+    const idx=queue.preview??nextStrike(h,key)
     const m=moves[idx]
-    if(spend(m[2],m[0]*.84/agility)){
+    if(idx==null)strain=.36
+    else if(spend(m[2],m[0]*.84/agility)){
      const prior=heroRig(h)
      h.entryHand=prior.arms[1].end
      h.entryFeet=prior.legs.map(l=>({x:prior.x+l.c.x,y:prior.y+l.c.y,angle:l.angle}))
@@ -177,7 +177,7 @@ function player(dt){
      // Preserve the outgoing painted plant when chaining before the
      // recovery completes. This carry never moves the collision root.
      h.paintCarry=h.carry&&h.clothFace===facing?{dx:h.fabricX-facing*h.x,lean:h.fabricLean}:null
-     h.face=facing;h.style=idx;h.combo=idx===3?1:idx===4?2:0;h.last=key
+     h.face=facing;h.style=idx;h.last=key
      h.link=idx;h.chain=m[0]/agility+(idx===9?.232:isLight(idx)?.332:.449)
      h.anchor=h.x;h.step=clamp((d.x-h.x)*h.face-239,0,m[3])
      // Only the second hammer can follow the actual knockdown from Gale.
