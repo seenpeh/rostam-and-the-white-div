@@ -94,8 +94,7 @@ function drawCel(key){
 // Only interpolate pigment across those pairs. A second mace or a transparent
 // arm would be especially distracting on the faster changes of drawing.
 const matchedCels=new Set([
- 'I2/I4','B1/B2','B2/B3','B3/B4','B1/B5','B1/K1','A1/B1',
- 'J3/J4','K5/K6','B5/J1','B5/P6','R4/R5','P5/P6','A1/A6','B5/P1'
+ 'I2/I4','B1/B2','B3/B4','B1/B5','B1/K1','A1/B1'
 ])
 let tweenSurface
 function interpolateCel(pose){
@@ -104,17 +103,16 @@ function interpolateCel(pose){
   drawCel(key)
   return
  }
- // Accumulate premultiplied samples on transparent black. The weights sum
- // to one even at the midpoint, so no scenery shows through opaque figures.
+ // Keep the contour and fine lines of the nearer cel. Only mix pigment
+ // where both paintings overlap, never the sky between moving fingers.
  const layer=tweenSurface??=surface(700,580,()=>{})
  const dest=c
  c=layer.getContext('2d')
  c.clearRect(0,0,700,580)
  move(360,555)
- c.globalAlpha=1-mix
  drawCel(key)
- c.globalCompositeOperation='lighter'
- c.globalAlpha=mix
+ c.globalCompositeOperation='source-atop'
+ c.globalAlpha=.38*mix
  // Register the second painting in the first one's local coordinates.
  c.translate(-slide,-lift)
  c.rotate(-angle)
