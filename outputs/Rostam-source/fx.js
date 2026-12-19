@@ -83,6 +83,22 @@ function floorPass(pan,rim){
  scarLayer();earthMarks()
  end()
 }
+// The painting has only 19 px of overscan. Reflect the outer brushwork
+// into the margins when a pullback would uncover the top or sides.
+function extendValley(x){
+ move(x,-15,0,1638/1672,872/941)
+ for(const edge of [0,1672]){
+  move(edge,0,0,-1,1)
+  const start=edge?1672-112:0,dx=edge?-112:0
+  c.drawImage(scenery,start,0,112,720,dx,0,112,720)
+  c.scale(1,-1)
+  c.drawImage(scenery,start,0,112,80,dx,0,112,80)
+  end()
+ }
+ c.scale(1,-1)
+ c.drawImage(scenery,0,0,1672,80,0,0,1672,80)
+ end()
+}
 // Leave the central 45% clear and shade the scenery before combat sprites.
 let vignette
 function renderWorld(){
@@ -91,18 +107,20 @@ function renderWorld(){
  let sx=rand(-amplitude,amplitude),sy=rand(-amplitude,amplitude)
  let pivot=mode==='intro'?643:mode==='finish'||mode==='won'?690:mode==='death'||mode==='lost'?633:537
  move(800+sx,pivot+sy,0,z,z);c.translate(-800,-pivot)
- const blackout=smooth(night),pull=.02*smooth(div.dolly||0)*(comfort.gentle?.35:1)
+ const blackout=smooth(night),pull=.10*smooth(div.dolly||0)*(comfort.gentle?.35:1)
  if(blackout<1){
   const offset=sin(weatherTime*.32)*2
   move(800,540,0,1-pull);c.translate(-800,-540)
-  c.drawImage(scenery,-19+pan*.24+offset,-15,1638,872)
+  const x=-19+pan*.24+offset
+  if(pull&&z*(1-pull)<1.04)extendValley(x)
+  c.drawImage(scenery,x,-15,1638,872)
   c.drawImage(arch,-19+pan*.275+offset*.15,-15,1638,872)
   foliage(pan)
   end()
  }
  // Only the distant painting disappears. The floor has its own feathered horizon.
  if(blackout){c.globalAlpha=blackout;box(-60,-50,1720,960,'#000');c.globalAlpha=1}
- floorPass(pan,blackout*pull*230)
+ floorPass(pan,blackout*pull*90)
  const shade=grad(0,0,0,787,'#03152c24','#10274a41','#08193b36','#24132108')
  c.globalAlpha=1-blackout;box(-41,0,1720,595,shade)
  c.globalAlpha=1;box(-41,595,1720,261,shade)

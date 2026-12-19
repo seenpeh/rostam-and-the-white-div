@@ -458,11 +458,21 @@ function contact(d){
  return d.state==='wind'?d.dur-d.t+t:t-d.t
 }
 
-// Use the resolver's clock so feints, chained jabs and leaps all give
-// the same quarter second of warning. Unwind from any interrupted pose.
-function advanceDolly(d,dt){
- const winding=mode==='fight'&&!d.hit&&(d.state==='wind'||d.state==='strike')
- d.dolly=winding?clamp(1-contact(d)/.25):max(0,(d.dolly||0)-dt/.28)
+// Wind-up and delivery each finish on their own simulation tick. Count
+// them separately so chained attacks get the same 500 ms lead as feints.
+const dollyLead=.5,dollyReturn=.1
+function advanceDolly(d,realDt){
+ if(mode==='fight'&&!d.hit&&(d.state==='wind'||d.state==='strike')){
+  const ticks=t=>Math.ceil(max(0,t)*120-1e-8)
+  const left=d.state==='wind'
+   ?ticks(d.dur-d.t)+ticks(moveset[d.kind][1]*moveset[d.kind][2])
+   :ticks(contact(d))
+  d.dolly=clamp(1-left/(120*dollyLead))
+ }else{
+  // Release immediately on impact or interruption, even through hit stop.
+  d.dolly=max(0,(d.dolly||0)-realDt/dollyReturn)
+  if(d.dolly<1e-8)d.dolly=0
+ }
 }
 
 function begin(kind,chain=false){
@@ -582,6 +592,7 @@ function tick(dt){
  const realDt=dt
  weatherTime+=dt
  if(hitstop>0){
+  advanceDolly(div,realDt)
   hitstop=hitstop<=dt+1e-8?0:hitstop-dt
   tickEffects(realDt)
   return
@@ -608,7 +619,7 @@ function tick(dt){
   h.drag=max(0,h.drag-dt)
  }
  d.bind=(d.bind||0)-dt
- advanceDolly(d,dt)
+ advanceDolly(d,realDt)
  if(mode==='fight'){
   player(dt);waveStep(dt);if(mode==='fight')boss(dt)
  }else if(mode==='intro'||mode==='transition'){

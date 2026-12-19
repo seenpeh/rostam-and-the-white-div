@@ -42,14 +42,13 @@ for(const [id,sides] of Object.entries(exposureC)){
 for(const clip of Object.values(clips)){
  capture(clip)
  const keys=new Set(),sampled=[]
- let hit=false,brush=false,smears=0,lead=0
+ let hit=false,brush=false,smears=0
  for(const {p,t,time,scene} of frames){
   const heroSide=clip.id.startsWith('rostam')
   const f=paintedPose(p,heroSide,scene,time,t)
   seen.add(f.id)
   if(clip.kind){
    sampled.push(f.key)
-   if(p.dolly&&!lead)lead=contact(p)
    if(!hit&&p.hit)assert.equal(p.dolly,1,clip.id+' missed dolly peak')
    if(p.hands){
     assert.equal(p.hands.key,f.key)
@@ -111,7 +110,12 @@ for(const clip of Object.values(clips)){
   samples++
  }
  if(clip.kind){
-  assert(lead>.24&&lead<=.25,clip.id+' wrong cue lead '+lead)
+  const impact=frames.findIndex(({p})=>p.hit)
+  assert(impact>=60,clip.id+' short wind-up')
+  for(let i=-60;i<=12;i++){
+   const expected=i<=0?1+i/60:1-i/12
+   assert(abs(frames[impact+i].p.dolly-expected)<1e-6,clip.id+' dolly timing at '+i)
+  }
   assert.equal(smears,3,clip.id+' not tracking both hands')
   // Every midpoint in the standard viewer must survive sampling at 60 Hz.
   const everyOtherTick=sampled.filter((_,i)=>i%2===0)
@@ -125,11 +129,29 @@ for(const clip of Object.values(clips)){
   assert(brush,clip.id+' no brush marks')
  assert(keys.size>=2,clip.id+' missing motion')
 }
+// Even the fastest phase-three chain has a full cue. The background
+// must get home in 12 display ticks, including time frozen on a hit.
+for(const kind of Object.keys(casts)){
+ reset();action('enter');div.phase=3;hero.inv=20
+ begin(kind,true)
+ const zooms=[]
+ for(let i=0;i<300&&!div.hit;i++){
+  tick(1/rate)
+  zooms.push(div.dolly)
+ }
+ assert(div.hit&&zooms.length>=61,kind+' missing chained impact')
+ for(let i=0;i<=60;i++)assert(abs(zooms.at(-1-i)-(1-i/60))<1e-6,kind+' chained cue '+i)
+ hitstop=.1
+ for(let i=1;i<=12;i++){
+  tick(1/rate)
+  assert(abs(div.dolly-(1-i/12))<1e-6,kind+' frozen return '+i)
+ }
+}
 reset();action('enter');begin('delay')
 div.dolly=.6;state(div,'open')
 advanceDolly(div,1/rate)
 assert(div.dolly>0&&div.dolly<.6,'interrupted attack snaps camera')
-for(let i=0;i<35;i++)advanceDolly(div,1/rate)
+for(let i=0;i<11;i++)advanceDolly(div,1/rate)
 assert.equal(div.dolly,0)
 assert.equal(rise.size,8,'missing rising strike drawings')
 assert(worst>=20,'Viewer clips '+topID+' with headroom '+worst)
