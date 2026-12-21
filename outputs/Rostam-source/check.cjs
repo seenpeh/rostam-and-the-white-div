@@ -4,7 +4,11 @@ const harness=`
 let beat=0,musicTime=0,master,audio,seed=1
 const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 Math.random=random
-let audible=[];function sound(name){if(name==='catchBreath')audible.push([div.kind,tm,contact(div)])}
+let audible=[],grunts=0
+function sound(name){
+ if(name==='catchBreath')audible.push([div.kind,tm,contact(div)])
+ if(name==='attackGrunt')grunts++
+}
 function beginFight(gap=289){
  reset();action('enter');hero.x=620;div.x=620+gap;div.cool=30;held={}
 }

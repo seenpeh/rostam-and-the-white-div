@@ -164,5 +164,23 @@ for(let [name,f,dur] of [['swish',502,.242],['heavy',281,.397],['dash',768,.397]
   return (low(n)*p*1.52+hi(n)*(1-p)+texture(n)*(.28+.16*cos(p*25)+r))*sin(pi*p**.84)**2.3
  })
 }
+// The same low, short consonant starts every attack. Pitch down the
+// licensed voice take and fuse it with the Div's raspy upper register.
+// Append it so existing sound overrides and sample positions stay valid.
+function voiceLayer(key,speed,offset){
+ const src=blocks[Object.keys(meta).indexOf(key)]
+ return t=>{
+  const at=rate*(t*speed+offset),i=Math.floor(at)
+  if(i<0||4*(i+2)>src.length)return 0
+  const a=src.readFloatLE(i*4),b=src.readFloatLE(i*4+4)
+  return a+(b-a)*(at-i)
+ }
+}
+const throat=voiceLayer('grunt',.64,.048),rasp=voiceLayer('snarl',.88,.003)
+const chest=voiceLayer('bark',.52,.035)
+sample('attackGrunt',.434,(t,p)=>{
+ const pulse=throat(t)*.84+chest(t-.018)*.36+rasp(t)*.79
+ return pulse*clamp(t/.009)*clamp((1-p)*3.7)
+})
 fs.writeFileSync('bank.json',JSON.stringify(meta))
 execFileSync('ffmpeg',['-loglevel','error','-y','-f','f32le','-ac','1','-ar',String(rate),'-i','pipe:0','-b:a','96k','bank.mp3'],{input:Buffer.concat(blocks)})

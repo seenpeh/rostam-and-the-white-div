@@ -176,7 +176,7 @@ function player(dt){
      h.carry=a==='attack'&&links[h.link]?.[key]===idx
      // Preserve the outgoing painted plant when chaining before the
      // recovery completes. This carry never moves the collision root.
-     h.paintCarry=h.carry&&h.clothFace===facing?{dx:h.fabricX-facing*h.x,lean:h.fabricLean}:null
+     h.paintCarry=h.carry&&h.paintFace===facing?h.plantX-facing*h.x:0
      h.face=facing;h.style=idx;h.last=key
      h.link=idx;h.chain=m[0]/agility+(idx===9?.232:isLight(idx)?.332:.449)
      h.anchor=h.x;h.step=clamp((d.x-h.x)*h.face-239,0,m[3])
@@ -482,10 +482,10 @@ function begin(kind,chain=false){
  const dur=m[0]*fast
  state(d,'wind',dur);d.bind=0;d.evaded=false;d.gripped=false
  d.startX=d.x;d.startY=d.y;d.goal=clamp(h.x-d.face*244,155,1445);d.goalY=h.y
+ sound('attackGrunt')
  if(kind==='quake')sound('stompRoar')
  else if(unblock(d)&&kind!=='howl')sound('growl')
  else if(kind==='delay'||kind==='sweep')sound('drag')
- else if(kind==='jab'||kind==='grab')sound('huff')
  if(kind==='guard')sound('block')
  if(kind==='howl')sound('inhale')
 }
@@ -663,9 +663,6 @@ function tick(dt){
  clampPos(h);clampPos(d);collision();trackDeev(h,d,dt)
  updateStride(h,dt)
  let hp=heroTarget(h,tm),dp=divTarget(d,tm)
- // Cloth and crest lag the change of the painted body's angle.
- const turnRate=atan2(sin(hp[9]-h.pose[9]),cos(hp[9]-h.pose[9]))
- h.flutter=decay(h.flutter||0,clamp((hp[2]-h.pose[2])*2.3-(turnRate||0)*1.13,-.64,.64),dt*14)
  while(hp.length<14)hp.push(0)
  if(hp.length===14)hp.push(58+sin(hp[8])*118)
  if(h.state==='attack'&&h.drag>0){
@@ -701,8 +698,8 @@ function tick(dt){
  updateSkeleton(h,d)
  if(mode==='fight'||mode==='finish')mace()
  if(typeof advancePainting==='function'){
-  advancePainting(h,true,dt)
-  advancePainting(d,false,dt)
+  advancePainting(h,true)
+  advancePainting(d,false)
  }
  tickEffects(realDt)
 }

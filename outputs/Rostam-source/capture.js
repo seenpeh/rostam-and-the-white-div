@@ -1,5 +1,5 @@
 function take(p){
- const copy={...p,paintTime:weatherTime,drape:p.drape?.slice(),seq:p.seq?.slice(),fall:p.fall?{...p.fall}:null}
+ const copy={...p,paintTime:weatherTime,seq:p.seq?.slice(),fall:p.fall?{...p.fall}:null}
  rigCache.set(copy,p===hero?heroRig(p):deevRig(p));frames.push({p:copy,t:tm,scene:mode,time:mt})
 }
 // Drive the same input buffer as a player. Keep the Div outside reach so
@@ -58,7 +58,7 @@ function capture(v){
   case 'rostam_grab_suspended':h.captureX=h.x;h.captureY=h.y;h.tether=sec;topple(h,-1,sec);break
   case 'rostam_finishing_slam':h.entry=h.pose.slice();h.x0=h.x;d.x0=d.x;mode='finish';break
   case 'rostam_phase_brace':h.phasePose=h.pose.slice();mode='transition';state(d,'roar',2.12);break
-  case 'deev_pursuit_stride':state(d,'pursue');d.cool=0;d.walk=1;h.x=747;d.x=1204;break
+  case 'deev_pursuit_stride':state(d,'pursue');d.cool=0;d.walk=1;d.x=1204;break
   case 'deev_challenge_roar':state(d,'roar',sec);break
   case 'deev_guard_open':state(d,'open',sec);break
   case 'deev_posture_break_stunned':parryPosture(100);break
@@ -75,6 +75,8 @@ function capture(v){
  }
  frames=[]
  for(let n=0;n<Math.round(sec*rate);n++){
+  // Keep the off-camera target at walking range for one complete gait cycle.
+  if(id==='deev_pursuit_stride')h.x=d.x-457
   run(1/rate)
   take(actor)
  }

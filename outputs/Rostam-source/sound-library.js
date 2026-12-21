@@ -4,7 +4,7 @@ const soundPicker=get('soundPicker'),restoreSounds=get('restoreSounds'),soundNot
 const soundGroups={
  'Music & atmosphere':{score:'The Persian Pulse',heartbeat:'Phase III heartbeat'},
  'Rostam':{breath:'Breathing',gasp:'Exhaustion',shout:'Battle cry',drive:'Driving strike',bark:'Short cry',effort:'Effort',exert:'Light swing I',exert2:'Light swing II',heave:'Heavy swing I',heave2:'Heavy swing II',victory:'Victory',pain:'Pain',grunt:'Grunt'},
- 'White Div':{stompRoar:'Stomp roar',snarl:'Snarl',roar:'Roar',growl:'Growl',painDiv:'Pain',inhale:'Inhale',huff:'Heavy breathing'},
+ 'White Div':{attackGrunt:'Attack grunt',stompRoar:'Stomp roar',snarl:'Snarl',roar:'Roar',growl:'Growl',painDiv:'Pain',inhale:'Inhale',huff:'Heavy breathing'},
  'Combat':{swish:'Light swing',heavy:'Heavy swing',claw:'Claws',parry:'Parry',block:'Block',break:'Posture break',crush:'Crushing blow',hit:'Hit',smash:'Ground smash'},
  'Movement & materials':{step:'Rostam’s step',tread:'Div’s step',stone:'Stone',leather:'Leather',jingle:'Armor',dash:'Dodge',sand:'Sand',drag:'Drag'},
  'Musical accents':{bell:'Bell',oud:'Oud I',oud2:'Oud II',bass:'Bass',ney:'Ney',bow:'Bowed strings',korna:'Korna',santur:'Santur',santurHigh:'High santur',daf:'Daf',rim:'Rim',tom:'Tom',tak:'Tak'}

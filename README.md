@@ -4,7 +4,7 @@
 
 Fight Div-e Sepid in an illustrated Persian miniature inspired by Rostam’s seventh labor in the Shahnameh. The 2D game runs in a browser with a keyboard, a standard gamepad or a touchscreen.
 
-The 2D Mazandaran edition uses full-body drawings for all 59 animation clips. The White Div uses 84 original paintings and 72 shared intermediate poses. Each attack has twice as many exposures at its original speed. See the [animation catalog](outputs/Rostam-source/ANIMATION_CATALOG.md) for the drawing sequences, timing and gameplay properties.
+The 2D Mazandaran edition uses full-body drawings for all 59 animation clips. The White Div uses 84 key paintings and 108 intermediate poses across 29 clips. Ten transitions have their own illustrations. Every strike has a directional smear. Attack duration and contact timing are independent of the exposure count. See the [animation catalog](outputs/Rostam-source/ANIMATION_CATALOG.md) for the drawing sequences, timing and gameplay properties.
 
 | Action | Keyboard | Xbox / PlayStation | Touch |
 | --- | --- | --- | --- |

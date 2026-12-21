@@ -18,7 +18,9 @@ The local leaderboard ranks your best five completed attempts by damage dealt, t
 
 ## Phase changes
 
-The Div has 4,300 HP. The first two phases each cost 1,400 HP. Phase III has 1,500 HP before any excess damage carries over. Adjust `phase3ExtraHP` in [combat-settings.js](combat-settings.js) to tune the final segment. Phase I uses strikes, grabs and leaping slams. Phase II adds the stomp and reflecting Guard Crush as the landscape turns crimson. Phase III adds Healing Roar. The vignette grows with the Div’s lost health to a maximum corner opacity of 38% across Phases I and II. In Phase III the distant scenery fades to black and the music settles at 20% of the selected level beneath the heartbeat. The painted ground stays visible. The painting and music return when the Div falls.
+The Div has 4,300 HP. The first two phases each cost 1,400 HP. Phase III has 1,500 HP before any excess damage carries over. Adjust `phase3ExtraHP` in [combat-settings.js](combat-settings.js) to tune the final segment. Phase I uses strikes, grabs and leaping slams. Phase II adds the stomp and reflecting Guard Crush as the landscape turns crimson. Phase III adds Healing Roar. The vignette grows with the Div’s lost health to a maximum corner opacity of 38% across Phases I and II. In Phase III the distant scenery fades to a charcoal wash under drifting ash and the music settles at 20% of the selected level beneath the heartbeat. The painted ground stays visible. The painting and music return when the Div falls.
+
+A short grunt announces every wind-up, including the next strike in a chain. A later rasp still signals a parryable strike. Replace or reset the attack grunt in the White Div section of the sound catalog.
 
 Each phase follows a repeating order in [engine.js](engine.js). The Div can leap to close a gap. A parryable move separates dangerous attacks. A posture break interrupts the current combination, muffles the music and opens a healing window.
 

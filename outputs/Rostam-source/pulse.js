@@ -45,13 +45,9 @@ function pulseAccent(name,t,play,pitch){
   play('tom',.86,.7,.011)
  }else if(name==='hit'||name==='block'||name==='claw'){
   thud(t,.64,81,.22);play('hit',.64,.69*pitch,.021)
- }else if(['roar','stompRoar','growl','drag','huff','inhale'].includes(name)){
-  const wind=div.state==='wind',big=name==='roar'||name==='stompRoar'
-  if(big||wind){
-   play(big?'roar':'growl',big?1.02:.82,pitch*(big?.79:1.21),.032)
-   if(wind&&!big)playSample('snarl',.85,pitch*.91,t,min(.48,div.dur*.65))
-   thud(t,big?.72:.36,72,.36)
-  }
+ }else if(name==='roar'||name==='stompRoar'){
+  play('roar',1.02,pitch*.79,.032)
+  thud(t,.72,72,.36)
  }
 }
 function score(){

@@ -72,16 +72,40 @@ function effects(){
 }
 // Characters, foot shadows, broken earth and the painted floor all
 // share this camera. Only the distant cliffs and trees use parallax.
-function floorPass(pan,rim){
+function floorPass(pan){
  move(pan,0)
- if(rim){
-  // In the black phase the feathered horizon is the only visible
-  // backdrop. Keep the arena and every point underfoot stationary.
-  c.drawImage(ground,0,0,1638,40,-19,595+rim,1638,40-rim)
-  c.drawImage(ground,0,40,1638,222,-19,635,1638,222)
- }else c.drawImage(ground,-19,595,1638,262)
+ c.drawImage(ground,-19,595,1638,262)
  scarLayer();earthMarks()
  end()
+}
+
+// Apply the wash once to the distant painting, before the feathered strip of
+// ground, shadows and fighters. Color blending retains the manuscript's ink
+// values and also catches the moving petals, water and reflected margins.
+function ashValley(amount){
+ c.save()
+ c.globalAlpha=amount
+ c.globalCompositeOperation='color'
+ box(-108,-80,1820,995,'#858585')
+ c.globalCompositeOperation='source-over'
+ // Soot in the high vaults and a shallow bank of pale mist over the valley.
+ box(-108,-80,1820,995,grad(0,0,0,675,'#060911ac','#090f18a1','#10172272','#141d274c','#57616b52','#79848377'))
+ for(let i=0;i<3;i++){
+  const drift=weatherTime*(.052+i*.014)
+  glow(205+i*625+135*sin(drift+2*i),475+i*48,545,60+18*i,'#dbe1dc37')
+ }
+ // Flattened flakes fall across the ravine, away from the combat plane.
+ for(let i=0;i<motes.length;i++){
+  const [x,y,s,r]=motes[i],travel=weatherTime*(11+9*s)
+  const h=(y+travel)%650
+  const u=(x+travel*.81+62*sin(r+weatherTime*.31))%1740-65
+  const v=h-12+9*sin(r+weatherTime*.78)
+  c.globalAlpha=amount*.73*ease(0,138,h)*(1-ease(514,650,h))
+  move(u,v,r+.35*sin(i+weatherTime*1.7),s*.23)
+  path('M-8 1 Q0 -6 11 -1 L4 3 L0 2 L-4 5Z',i%3?'#e8ebe5':'#26242b')
+  end()
+ }
+ c.restore()
 }
 // The painting has only 19 px of overscan. Reflect the outer brushwork
 // into the margins when a pullback would uncover the top or sides.
@@ -107,8 +131,8 @@ function renderWorld(){
  let sx=rand(-amplitude,amplitude),sy=rand(-amplitude,amplitude)
  let pivot=mode==='intro'?643:mode==='finish'||mode==='won'?690:mode==='death'||mode==='lost'?633:537
  move(800+sx,pivot+sy,0,z,z);c.translate(-800,-pivot)
- const blackout=smooth(night),pull=.10*smooth(div.dolly||0)*(comfort.gentle?.35:1)
- if(blackout<1){
+ const ash=smooth(night),pull=.10*smooth(div.dolly||0)*(comfort.gentle?.35:1)
+ {
   const offset=sin(weatherTime*.32)*2
   move(800,540,0,1-pull);c.translate(-800,-540)
   const x=-19+pan*.24+offset
@@ -118,39 +142,38 @@ function renderWorld(){
   foliage(pan)
   end()
  }
- // Only the distant painting disappears. The floor has its own feathered horizon.
- if(blackout){c.globalAlpha=blackout;box(-60,-50,1720,960,'#000');c.globalAlpha=1}
- floorPass(pan,blackout*pull*90)
+ if(ash)ashValley(ash)
+ floorPass(pan)
  const shade=grad(0,0,0,787,'#03152c24','#10274a41','#08193b36','#24132108')
- c.globalAlpha=1-blackout;box(-41,0,1720,595,shade)
+ c.globalAlpha=1-ash;box(-41,0,1720,595,shade)
  c.globalAlpha=1;box(-41,595,1720,261,shade)
- if(blackout<1){
+ if(ash<1){
  for(let i=0;i<26;i++){
   const p=(i*61+weatherTime*(16+i%4*6))%780
   move((i*273+sin(weatherTime*.43+i)*81+gust*43*sin(i)+weatherTime*8)%1670,p,weatherTime*(i%3+1)+i,.57+i%4*.14)
-  c.globalAlpha=.78*(1-blackout);path('M0 0Q-8 -9 1 -12Q11 -13 0 0',i%2?'#e47a4a':'#fff1d9','#662e23',.54);end()
+  c.globalAlpha=.78*(1-ash);path('M0 0Q-8 -9 1 -12Q11 -13 0 0',i%2?'#e47a4a':'#fff1d9','#662e23',.54);end()
  }
 
  if(title){box(0,0,W,830,'#02132d2a');glow(800,292,618,524,'#00112aea');glow(800,294,521,378,'#001829df')}
  for(let [x,y,s,r] of motes){
   let X=(x+weatherTime*s*8+sin(weatherTime+r)*12+1600)%1600,Y=829-((y+weatherTime*s*13)%828)
-  c.globalAlpha=(1-blackout)*(.65+.33*sin(weatherTime*2+r))
+  c.globalAlpha=(1-ash)*(.65+.33*sin(weatherTime*2+r))
   oval(X,Y,s,s,'#ffef97')
   if(s>1.9){line(X-5,Y,X+5,Y,'#ffe69b',.7);line(X,Y-5,X,Y+5,'#ffe69b',.7)}
  }c.globalAlpha=1
  if(crimson){
-  c.globalAlpha=smooth(crimson)*(1-blackout)
+  c.globalAlpha=smooth(crimson)*(1-ash)
   box(-60,-50,1720,960,grad(0,0,0,830,'#72051774','#a80c233d','#75000e32'))
  }
  }
  c.globalAlpha=1
- if(tension>.001&&comfort.shadeEdges&&blackout<1){
+ if(tension>.001&&comfort.shadeEdges){
   c.save();c.setTransform(canvas.width/2,0,0,canvas.height/2,canvas.width/2,canvas.height/2)
   if(!vignette){
    vignette=c.createRadialGradient(0,0,.45,0,0,1.38)
    vignette.addColorStop(0,'#0000');vignette.addColorStop(.6,'#0006');vignette.addColorStop(1,'#000')
   }
-  c.globalAlpha=.38*tension*(1-blackout)
+  c.globalAlpha=.38*tension
   box(-1,-1,2,2,vignette);c.restore()
  }
  move(pan,0)
@@ -165,7 +188,7 @@ function renderWorld(){
  effects();end()
  c.drawImage(foreground,-19+pan,-15,1638,872)
  grasses(pan);end()
- c.globalAlpha=1-blackout;box(0,0,W,H,paper);c.globalAlpha=1
+ c.globalAlpha=1-ash;box(0,0,W,H,paper);c.globalAlpha=1
  if(flash>0){c.globalAlpha=flash*(comfort.gentle?.17:1);box(0,0,W,H,flashCol);c.globalAlpha=1}
  if(blood>0){let g=c.createRadialGradient(800,450,300,800,450,862);g.addColorStop(0,'#c1000000');g.addColorStop(1,'#bf0a00');c.globalAlpha=blood;box(0,0,W,H,g);c.globalAlpha=1}
 }

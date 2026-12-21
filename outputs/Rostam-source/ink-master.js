@@ -91,7 +91,6 @@ function inkFigure(slot){
   move(r.x,r.y)
   c.lineJoin=c.lineCap='round'
   // Vermilion tails with a second, much thinner line of undyed silk.
-  ribbons(.36+slot*.11,hero,.26+abs(sin(hero.pose[9]))*.53)
   path(sash,grad(-87,0,-660,-40,'#791713','#e44b23','#9a1618','#e34221'),'#521423',4)
   brush(sash,'#f8bc5c',1.9)
   for(let i=1;i>=0;i--){

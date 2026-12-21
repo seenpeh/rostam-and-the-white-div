@@ -63,10 +63,20 @@ let exertion=0
 function sound(name){
  if(!audio||muted)return
  if(!bankBuffer){if(name==='bell')samplesReady.then(()=>playSample('bell',.39));return}
- const boss=['catchBreath','growl','roar','snarl','painDiv','claw','tread','smash','huff','inhale','stompRoar','drag'].includes(name)
+ const boss=['attackGrunt','catchBreath','growl','roar','snarl','painDiv','claw','tread','smash','huff','inhale','stompRoar','drag'].includes(name)
  let t=audio.currentTime,pan=clamp(((boss?div:hero).x-800)/1450,-.5,.5)
  function play(k,v,r=1,dt=0){playSample(k,v,r,t+dt,9,pan)}
  const pitch=rand(.944,1.059)
+ if(name==='attackGrunt'){
+  // End the grunt before the late parry rasp, even on a chained jab.
+  const gap=contact(div)-(breathLead[div.kind]||0)
+  const len=clamp(gap-.018,.19,.47)
+  const speed=max(.98,min(1.32,.38/len))*pitch
+  playSample(name,1.28,speed,t,len,pan,.066)
+  return
+ }
+ // Make space for the common cue at the front of the longer wind-ups.
+ if(div.state==='wind'&&['growl','stompRoar','drag','inhale'].includes(name))t+=.184
  if(typeof pulseAccent==='function')pulseAccent(name,t,play,pitch)
  if(name==='low'){play('daf',.78,.91);play('tom',.57,.74,.087);return}
  if(name==='hurt'){play('hit',1.08,.79*pitch);play(hero.reaction||!hero.hp?'pain':'grunt',1.05,pitch,.026);play('leather',.4,1,.063);return}

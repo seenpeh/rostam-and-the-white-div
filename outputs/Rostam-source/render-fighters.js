@@ -1,18 +1,3 @@
-function ribbons(t,p,speed){
- for(let i=1;i>=0;i--){
-   move(-119,-34,.16-i*.42+speed*.137)
-   let f=sin(t*4+i*1.7)*44,a=sin(t*4+i*1.7-2)*43,D=491+i*111+speed*108
-   c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-190,93+f,-D*.65,-24+a,-D,129+f)
-   c.quadraticCurveTo(-D*.88,102+f,-D*.89,160+f);c.bezierCurveTo(-D*.65,74+a,-140,172+f,0,62)
-   paint(grad(0,0,-D,0,'#942120','#ec4326','#9b111c','#ee5031'),'#591310',5)
-   for(let j=0;j<11;j++){
-    let q=.11+.066*j,V=1-q,X=-570*q*V*V-3*D*.65*V*q*q-D*.958*q**3,Y=26*V**3+3*(126+f)*V*V*q+3*(24+a)*V*q*q+(143+f)*q**3
-    for(let k=0;k<5;k++)oval(X+7*cos(tau*k/5),Y+7*sin(tau*k/5),2.7,2.7,'#f4b95f')
-   }
-   for(let j=0;j<2;j++){c.beginPath();c.moveTo(0,14+34*j);c.bezierCurveTo(-180,114+j*39+f,-D*.65,-4+a+j*40,-D*(.94-j*.05),121+j*19+f);paint(null,'#ffb852',4)}
-   end()
- }
-}
 // Cache the intermediate torso angles for rig inspection.
 const coatViews=new Map()
 function coatView(angle){
@@ -86,7 +71,7 @@ function torso(r,p,t){
  const turnHead=-.45*lean+.065*sin(hip)+.044*sin(turn)+.066*r.bank
  move(3+42*sin(turn),-333,turnHead)
  const behind=ease(1.95,2.69,abs(turn))
- sprite('plume',-28,-259,296,81,sin(t*4)*.08+p.walk*.41+sin(p.gait)*.136*p.walk+.21*lean+(p.flutter||0))
+ sprite('plume',-28,-259,296,81,0)
  if(behind<1){
   c.save();c.globalAlpha*=1-behind
   sprite('profile',0,0,322,368,0,.925+.075*sin(turn),.975)
@@ -159,9 +144,6 @@ function drawHero(p,t,raw=false){
  const r=heroRig(p),m=r.mace,attack=p.state==='attack'
  const smear=attack&&abs(ratio(p)-moves[p.style][1]+.036)<.049
  move(r.x,r.y,r.roll)
- move(0,0,0,1-.77*r.tuck-.84*r.downed,1-.45*r.tuck-.3*r.downed)
- ribbons(t+sin(p.pose[9])*.1,p,p.walk+abs(p.flutter||0)*.76+(p.state==='dodge'?.85:0)+abs(sin(p.pose[9]))*.58)
- end()
  // Sort projected geometry in camera space. Separating arm segments
  // lets a forearm emerge from behind the tunic without redrawing it.
  const layers=[]
@@ -240,7 +222,7 @@ function beastArm(arm,i,glint,red){
 }
 function drawDiv(d,t,raw=false){
  if(!raw&&accentSprite(d))return
- const {x,y,roll,arms,legs,lean,neck}=deevRig(d),q=ratio(d),r=d.walk
+ const {x,y,roll,arms,legs,lean,neck}=deevRig(d),q=ratio(d)
  const carmine=auraStrength(d),cue=cuffLight(d)
  const fistGlow=['quake','howl'].includes(d.kind)?0:carmine
  move(x,y,roll)
@@ -253,7 +235,7 @@ function drawDiv(d,t,raw=false){
  end()
  let [nx,ny]=vrot(-48,-363,lean)
  move(nx-60,ny-37,neck-.082*cue)
- sprite('mane',-2,-17,248,244,.118*sin(t*3.7)+.1*sin(t*1.9)-r*.24,.97)
+ sprite('mane',-2,-17,248,244,0,.97)
  const call=a=>d.state===a
  const jaw=call('roar')?sin(pi*q):call('wind')&&d.kind==='quake'?ease(.09,.32,q)*(1-ease(.55,.88,q)):call('strike')?sin(pi*q):0
  const gape=clamp(.23+.57*cue+.096*sin(t*4.4)+jaw*.79+.37*d.recoil)

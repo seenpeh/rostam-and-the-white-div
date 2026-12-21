@@ -3,7 +3,7 @@ const sheets=require('./atlas.json'),tracks=require('./choreography.cjs')
 const names=require('./sheets.json')
 const pins=require('./anchors.json')
 const files=Object.values(names).map(n=>'mazandaran/'+n+'.webp')
-const intervals=require('./intervals.json')
+const intervals=require('./intervals.json'),transition=require('./spacing.cjs')
 const intervalStart=files.length
 files.push(...intervals.files.map(name=>'mazandaran/'+name),'mazandaran/portraits.webp')
 // Head centers are measured from the plume pin, on a grid with origin (30,15).
@@ -41,17 +41,16 @@ function code(source,start){
    return frames.map(([t,k])=>[t/sum,k])
   })
   if(sides.length!==((clip.kind||clip.slot!=null||id==='rostam_finishing_slam')?2:1))throw Error('Bad impact marker in '+id)
-  // Split each exposure in half, leaving the contact boundary and the
-  // total duration of each side untouched. Reversed pairs reuse one cel.
-  const double=clip.kind||id==='deev_attack_recovery'||id==='deev_grab_release'
-  timelines[id]=double?sides.map((side,i)=>side.flatMap(([end,key],j)=>{
+  // Keep both sides of contact on the gameplay clock. The final
+  // drawing of a non-looping fall or recovery must remain at rest.
+  timelines[id]=sides.map((side,i)=>side.flatMap(([end,key],j)=>{
    const from=side[j-1]?.[0]??0
-   const next=side[j+1]?.[1]??sides[i+1]?.[0][1]??'B2'
-   const between=[key,next].sort().join('-')
-   if(!cells[between])throw Error('Rebuild Div intervals for '+id+' '+between)
-   return [[(from+end)/2,key],[end,between]]
-  })):sides
+   const step=transition(id,key,side[j+1]?.[1]??sides[i+1]?.[0][1],side[0][1])
+   if(!step)return [[end,key]]
+   if(!cells[step.key])throw Error('Rebuild Div intervals for '+id+' '+step.key)
+   return [[(from+end)/2,key],[end,step.key]]
+  }))
  }
- return 'const portraitIndex='+(start+files.length-1)+', armPins='+JSON.stringify(arms)+', wristPins='+JSON.stringify(wristPins)+', facePins='+JSON.stringify(faces)+', paintingsC='+JSON.stringify(cells)+', anchorsC='+JSON.stringify(anchors)+', exposureC='+JSON.stringify(timelines)+'\n'+['playback','details','drapery','brush'].map(file=>fs.readFileSync('mazandaran/'+file+'.js','utf8')).join('\n')
+ return 'const inkAccents=new Set('+JSON.stringify(Object.keys(require('./accents.json')).filter(k=>require('./accents.json')[k][0]==='divaccents'))+'), portraitIndex='+(start+files.length-1)+', armPins='+JSON.stringify(arms)+', wristPins='+JSON.stringify(wristPins)+', facePins='+JSON.stringify(faces)+', paintingsC='+JSON.stringify(cells)+', anchorsC='+JSON.stringify(anchors)+', exposureC='+JSON.stringify(timelines)+'\n'+['playback','details','brush'].map(file=>fs.readFileSync('mazandaran/'+file+'.js','utf8')).join('\n')
 }
 module.exports={code,files,names}

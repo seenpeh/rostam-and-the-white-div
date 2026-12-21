@@ -141,10 +141,12 @@ assert(hero.hit&&hero.y-rise.y>130&&hero.y-rise.y<248,'rising contact at torso')
 advance(.31/agility);assert(tipAt(hero).y<rise.y-90,'rising follow-through')
 // Each attack, chained and standalone, at slow and accelerated phase tempos.
 for(let phase=1;phase<=3;phase++)for(let chained of [false,true])for(let k of Object.keys(moveset)){
- beginFight(272);div.phase=phase;audible.length=0;begin(k,chained)
+ beginFight(272);div.phase=phase;audible.length=0;grunts=0;begin(k,chained)
+ assert(grunts===1&&div.state==='wind','grunt at wind-up '+k)
  let parryable=moveset[k][7]==='parry',peak=0
  for(let i=0;i<300&&hero.hp===100;i++){advance(1/120);peak=max(peak,cuffLight(div))}
  assert(hero.hp<100,'contact '+k)
+ assert(grunts===1,'one grunt per attack '+k)
  assert(audible.length===+parryable,'distinct sound '+k)
  assert(parryable?peak>.96:peak===0,'glint '+k)
  if(parryable){
@@ -479,7 +481,7 @@ div.phase=2
 assert(gate1-phaseGate(div)===1400,'second health segment')
 assert(phaseGate(div)===1400+combatSettings.phase3ExtraHP,'final health segment')
 advance(2.25);assert(crimson===1&&night===0,'crimson')
-div.phase=3;advance(2.25);assert(night===1,'blackout')
+div.phase=3;advance(2.25);assert(night===1,'ash valley')
 div.hp=0;resolvePhase();advance(3.2);assert(!night&&!crimson,'return of daylight')
 let priorTip=''
 for(let i=0;i<36;i++){

@@ -7,16 +7,14 @@ const joints=require('./joints.json'),wrists=require('./wrists.json')
 const names=require('./sheets.json'),tracks=require('./choreography.cjs')
 const {hypot,sqrt,min,max,round,sin,cos,atan2}=Math
 const clip=(v,r)=>max(-r,min(v,r))
+const transition=require('./spacing.cjs'),accents=require('./accents.json')
 const pairs=new Map()
 for(const [id,track] of Object.entries(tracks)){
- if(!id.startsWith('deev_attack_')&&id!=='deev_grab_release')continue
  const keys=track.replace(' * ',' ').split(' ').map(t=>t.split(':')[0])
- // Settle into the second breathing pose at the end of recovery.
- keys.push('B2')
- for(let i=1;i<keys.length;i++){
-  const a=keys[i-1],b=keys[i],id=[a,b].sort().join('-')
-  if(!pairs.has(id))pairs.set(id,[a,b])
- }
+ keys.forEach((a,i)=>{
+  const step=transition(id,a,keys[i+1],keys[0])
+  if(step&&!pairs.has(step.key))pairs.set(step.key,[a,step.next])
+ })
 }
 function readPose(key){
  const sheet=names[key[0]]
@@ -53,26 +51,10 @@ function skin(a,b,id){
   offsets[j][0]+=x;offsets[j][1]+=y
   offsets[j][2]=turn
  }
- // The overhead smash turns the shoulder girdle and both arms together.
- // At half travel the joined hands are in front of the chest. During the
- // leap the elbows lead the hands over the top of the arc.
- if(id==='U5-U6'){
-  offsets[0]=[-46,49,-.19]
-  offsets[1]=[-13,17,-.09]
-  for(const j of [2,3,4,5,8,9]){
-   const x=a[j][0]-a[1][0],y=a[j][1]-a[1][1],r=-.49
-   offsets[j]=[x*(cos(r)-1)-y*sin(r)-16,y*(cos(r)-1)+x*sin(r)+22,r]
-  }
- }
+ // Separate the upward flight from the tucked landing pose.
  if(id==='V4-V5'){
   offsets[2]=[-30,-50,.26];offsets[3]=[-23,-91,.5]
   offsets[4]=[4,-50,.22];offsets[5]=[-20,-85,.55]
- }
- // In the wide sweep the far arm turns away behind the ribs. Keep the
- // foreshortened fingers with their elbow as the torso bends.
- if(id==='Q4-Q5'){
-  offsets[5]=[...offsets[4]]
-  offsets[5][0]+=4;offsets[5][1]+=5
  }
  const trunk=halfArc(a,b,1,0)[2]
  offsets[0][2]=clip(trunk,.09)
@@ -96,7 +78,7 @@ function skin(a,b,id){
 }
 // Keep one unbroken contour at an occlusion. Use the drawing that already
 // shows the leading hand, open shoulder, raised sole or trailing mane.
-const lead=new Set('P2-P3 P3-P4 B5-J1 J3-J4 B6-D2 D2-D3 Q1-Q2 Q2-Q4 K4-K5 D1-K5 O1-O2 O2-O3 B1-V1 V2-V3 V4-V5 R3-R4 U2-U3 D3-D5'.split(' '))
+const lead=new Set('B5-P1 P2-P3 B5-J1 J3-J4 B6-D2 D2-D3 Q1-Q2 Q4-Q5 K4-K5 D1-K5 O1-O3 O3-O4 B1-V1 V2-V3 V4-V5 R3-R4 U2-U3 D4-D5 N1-N2 N4-N5 X1-X2 X4-X5 M2-M3 M5-M6'.split(' '))
 const spacing=12,margin=135
 function makeMesh(a,b,id){
  const cols=Math.ceil(a.w/spacing)+1,rows=Math.ceil(a.h/spacing)+1
@@ -156,15 +138,15 @@ function triangle(A,B,C,src,dst){
  }
 }
 async function bake(id,keys){
+ // Ten changes of silhouette have their own paintings. No morph or
+ // blend touches the calligraphic smears or the joined fists.
+ if(accents[id]){
+  const [sheet,[left,top,width,height,...rest],root,cuffs,hands]=accents[id]
+  const input=await sharp(__dirname+'/'+sheet+'.webp').extract({left,top,width,height}).png().toBuffer()
+  return {id,input,width,height,root,cuffs,hands,cell:[width,height,...rest]}
+ }
  if(lead.has(id))keys.reverse()
  let [a,b]=keys.map(readPose)
- // At the knee crossing the shin hides the far leg. Use the three-quarter
- // illustration as the skin for that midpoint rather than inventing a foot.
- if(id==='O3-O5'){
-  const high=a,low=b
-  a=readPose('O2')
-  b={points:a.points.map(([x,y],i)=>[high.points[i][0]+low.points[i][0]-x,high.points[i][1]+low.points[i][1]-y])}
- }
  a.data=await sharp(__dirname+'/'+a.sheet+'.webp').extract({left:a.x,top:a.y,width:a.w,height:a.h}).ensureAlpha().raw().toBuffer()
  const {mesh,cols,rows,pin}=makeMesh(a,b,id)
  const w=a.w+margin*2,h=a.h+margin*2,data=Buffer.alloc(w*h*4),dst={w,data}
@@ -183,7 +165,7 @@ async function bake(id,keys){
  const root=project(anchors[a.key],false).map((x,i)=>round(x*a.s))
  const cuffs=wrists[a.key]?project(wrists[a.key],true):tip
  const hands=project(joints[a.key].slice(4,12).map(v=>v/.35),false)
- const width=r-l+1,height=oy+5
+ const width=r-l+1,height=margin+a.h-t+2
  const input=await sharp(data,{raw:{width:w,height:h,channels:4}}).extract({left:l,top:t,width,height}).png().toBuffer()
  return {id,input,width,height,root,cuffs,hands,cell:[width,height,ox,oy,a.s,...tip]}
 }
@@ -199,7 +181,7 @@ async function build(){
   })
   const file='interval'+(result.files.length+1)+'.webp'
   await sharp({create:{width:width*3,height:height*3,channels:4,background:'#00000000'}})
-   .composite(layers).webp({quality:84,effort:4}).toFile(__dirname+'/'+file)
+   .composite(layers).webp({quality:86,effort:4}).toFile(__dirname+'/'+file)
   result.files.push(file)
  }
  fs.writeFileSync(__dirname+'/intervals.json','{\n "files":'+JSON.stringify(result.files)+',\n "poses":{\n'+Object.entries(result.poses).map(([key,v])=>'  "'+key+'":'+JSON.stringify(v)).join(',\n')+'\n }\n}\n')
